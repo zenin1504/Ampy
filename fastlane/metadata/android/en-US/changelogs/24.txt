@@ -1,0 +1,1 @@
+1.10.1-R: fixes a crash when scrolling the root mode "All battery data" page on kernels that report a value twice (such as usb TYPE). The UI now uses a neutral grey theme.
