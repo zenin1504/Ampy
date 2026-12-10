@@ -15,15 +15,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -116,48 +115,34 @@ fun BatteryHero(level: Int?, status: String?, power: String?, charging: Boolean)
     }
 }
 
-/** One reading in the 2-column grid, with an optional action button. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** One reading in the 2-column grid; the whole tile is the tap target when there is an action. */
 @Composable
-fun ReadingTile(
-    info: BatteryInfo,
-    modifier: Modifier = Modifier,
-    actionIcon: Int? = null,
-    onAction: () -> Unit = {}
-) {
-    val label = info.customTitle ?: stringResource(info.type.titleRes)
+fun ReadingTile(info: BatteryInfo, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceBright,
         shape = RoundedCornerShape(24.dp),
-        modifier = modifier.heightIn(min = 92.dp)
+        modifier = modifier
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    info.value,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (actionIcon != null) {
-                FilledTonalIconButton(
-                    onClick = onAction,
-                    shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(painterResource(actionIcon), contentDescription = label, modifier = Modifier.size(18.dp))
-                }
-            }
+        Column(
+            Modifier
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(16.dp)
+        ) {
+            Text(
+                info.customTitle ?: stringResource(info.type.shortRes),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                info.value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -166,8 +151,9 @@ fun ReadingTile(
 fun ReadingGrid(tiles: List<@Composable (Modifier) -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         tiles.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { it(Modifier.weight(1f)) }
+            // Same height for both tiles in a row, so the grid stays even.
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }

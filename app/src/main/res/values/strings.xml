@@ -149,4 +149,13 @@
     <string name="share_dump">Share all values</string>
     <string name="root_capacity_line">%1$d of %2$d mAh design capacity</string>
     <string name="root_bms_soh">Health reported by the battery chip: %1$s%%</string>
+    <string name="short_level">Level</string>
+    <string name="short_status">Status</string>
+    <string name="short_health">Health</string>
+    <string name="short_cycles">Cycles</string>
+    <string name="short_temp">Temperature</string>
+    <string name="short_voltage">Voltage</string>
+    <string name="short_current">Current</string>
+    <string name="short_power">Power</string>
+    <string name="shown_in_monitor">Shown in monitor</string>
 </resources>

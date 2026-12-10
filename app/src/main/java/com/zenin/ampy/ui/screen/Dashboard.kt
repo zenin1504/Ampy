@@ -50,7 +50,6 @@ import com.zenin.ampy.ui.components.PowerDataPoint
 import com.zenin.ampy.ui.components.ReadingGrid
 import com.zenin.ampy.ui.components.ReadingTile
 import com.zenin.ampy.ui.components.PrefItem
-import com.zenin.ampy.ui.components.SectionHeader
 import com.zenin.ampy.ui.components.SegmentedGroup
 import com.zenin.ampy.ui.components.SettingsAction
 import com.zenin.ampy.ui.components.SwitchPref
@@ -153,28 +152,24 @@ fun Dashboard(
                     )
                 }
             }
-            item { SectionHeader(stringResource(R.string.battery_readings)) }
+            item { Spacer(Modifier.height(12.dp)) }
             item {
                 val tiles = batteryInfoList
                     .filter { it.type !in setOf(BatteryInfoType.LEVEL, BatteryInfoType.STATUS, BatteryInfoType.POWER) }
                     .map { info ->
-                        val (icon, action) = when (info.type) {
-                            BatteryInfoType.TEMP -> R.drawable.swap_horiz_24dp_1f1f1f_fill0_wght400_grad0_opsz24 to
-                                { settingsViewModel.setIsCelsius(!isCelsius) }
-                            BatteryInfoType.CYCLE_COUNT -> R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24 to
-                                { dialog = InfoDialog.CYCLES }
-                            BatteryInfoType.VOLTAGE -> R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24 to
-                                { dialog = InfoDialog.VOLTAGE }
-                            BatteryInfoType.CURRENT -> R.drawable.edit_24dp_1f1f1f_fill0_wght400_grad0_opsz24 to
-                                { dialog = InfoDialog.CALIBRATE }
-                            else -> null to {}
+                        val action: (() -> Unit)? = when (info.type) {
+                            BatteryInfoType.TEMP -> { { settingsViewModel.setIsCelsius(!isCelsius) } }
+                            BatteryInfoType.CYCLE_COUNT -> { { dialog = InfoDialog.CYCLES } }
+                            BatteryInfoType.VOLTAGE -> { { dialog = InfoDialog.VOLTAGE } }
+                            BatteryInfoType.CURRENT -> { { dialog = InfoDialog.CALIBRATE } }
+                            else -> null
                         }
-                        @Composable { m: Modifier -> ReadingTile(info, m, icon, action) }
+                        @Composable { m: Modifier -> ReadingTile(info, m, action) }
                     }
                 ReadingGrid(tiles)
             }
             if (rootMode) {
-                item { SectionHeader(stringResource(R.string.root_mode)) }
+                item { Spacer(Modifier.height(12.dp)) }
                 item {
                     SegmentedGroup(listOf {
                         PrefItem(
@@ -186,7 +181,7 @@ fun Dashboard(
                     })
                 }
             }
-            item { SectionHeader(stringResource(R.string.device_and_battery)) }
+            item { Spacer(Modifier.height(12.dp)) }
             item { DeviceCard(deviceInfo, batteryCapacityMah, onOpenLogcatDetails) }
         }
     }

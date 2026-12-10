@@ -128,4 +128,13 @@
     <string name="keep_monitor_alive">保持通知常驻</string>
     <string name="exact_alarm_info">请允许 Ampy 使用精确闹钟，以便在系统于待机时杀掉进程后恢复通知。</string>
     <string name="open_exact_alarm_settings">精确闹钟设置</string>
+    <string name="short_level">电量</string>
+    <string name="short_status">状态</string>
+    <string name="short_health">健康</string>
+    <string name="short_cycles">循环次数</string>
+    <string name="short_temp">温度</string>
+    <string name="short_voltage">电压</string>
+    <string name="short_current">电流</string>
+    <string name="short_power">功率</string>
+    <string name="shown_in_monitor">监视器显示项</string>
 </resources>

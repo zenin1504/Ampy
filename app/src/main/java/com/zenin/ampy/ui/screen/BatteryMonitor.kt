@@ -84,16 +84,13 @@ fun BatteryMonitor(
                 )
             }
 
-            item { SectionHeader(stringResource(R.string.battery_monitor_entry_settings)) }
+            item { SectionHeader(stringResource(R.string.shown_in_monitor)) }
             item {
                 SegmentedGroup(listOf {
                     PrefItem(
-                        title = stringResource(R.string.please_select_the_entries_you_want_to_show_in_the_battery_monitor),
+                        title = "",
                         below = {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(top = 8.dp)
-                            ) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items.forEach { entry ->
                                     val checked = entry in currentSelection
                                     FilterChip(
@@ -103,7 +100,7 @@ fun BatteryMonitor(
                                                 if (checked) currentSelection - entry else currentSelection + entry
                                             )
                                         },
-                                        label = { Text(stringResource(entry.titleRes)) },
+                                        label = { Text(stringResource(entry.shortRes)) },
                                         leadingIcon = { ChipCheck(checked) }
                                     )
                                 }

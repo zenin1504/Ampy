@@ -92,7 +92,7 @@ fun PrefItem(
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleMedium)
             if (summary != null) {
                 Text(
                     summary,
