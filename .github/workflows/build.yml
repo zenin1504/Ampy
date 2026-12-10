@@ -66,6 +66,17 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      # A cold cache downloads every Gradle plugin; retry so one flaky
+      # plugin-portal request does not fail the whole build.
+      - name: Resolve Gradle plugins
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon help && exit 0
+            echo "Gradle resolution failed (attempt $attempt), retrying in 20s"
+            sleep 20
+          done
+          exit 1
+
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
