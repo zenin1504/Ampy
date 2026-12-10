@@ -1,0 +1,1 @@
+1.9.1-R: redesigned Material 3 Expressive UI with Battery, Monitor and History tabs and Settings behind a gear. Fixes a crash in the native log parser on short or empty logcat lines and a launch crash on Android 7-11 from dynamic colors. Smaller native libraries.

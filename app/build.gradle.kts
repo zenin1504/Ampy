@@ -49,8 +49,8 @@ android {
         applicationId = "com.zenin.ampy"
         minSdk = 24
         targetSdk = 37
-        versionCode = 21
-        versionName = "1.9.0-R"
+        versionCode = 22
+        versionName = "1.9.1-R"
 
         // ARM 64-bit devices only. Drops 32-bit and x86/x86_64 libraries.
         ndk {
