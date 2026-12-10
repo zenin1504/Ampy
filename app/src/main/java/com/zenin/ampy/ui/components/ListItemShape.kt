@@ -1,29 +1,15 @@
 package com.zenin.ampy.ui.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
-@Composable
+private val Outer = 24.dp
+private val Inner = 6.dp
+
+/** Expressive segmented-list shape: round outer corners, tight inner ones. */
 fun getListItemShape(index: Int, size: Int): Shape {
-    val mediumCorner = MaterialTheme.shapes.medium.topStart
-    val extraSmallCorner = MaterialTheme.shapes.extraSmall.topStart
-
-    return when {
-        size == 1 -> MaterialTheme.shapes.medium
-        index == 0 -> RoundedCornerShape(
-            topStart = mediumCorner,
-            topEnd = mediumCorner,
-            bottomStart = extraSmallCorner,
-            bottomEnd = extraSmallCorner
-        )
-        index == size - 1 -> RoundedCornerShape(
-            topStart = extraSmallCorner,
-            topEnd = extraSmallCorner,
-            bottomStart = mediumCorner,
-            bottomEnd = mediumCorner
-        )
-        else -> MaterialTheme.shapes.extraSmall
-    }
+    val top = if (index == 0) Outer else Inner
+    val bottom = if (index == size - 1) Outer else Inner
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }

@@ -137,4 +137,6 @@
     <string name="charging_started_text">Battery at %1$d%%</string>
     <string name="fully_charged">Fully charged</string>
     <string name="fully_charged_text">Battery at %1$d%% — you can unplug now</string>
+    <string name="back">Back</string>
+    <string name="no_history_yet">No records yet. Charge cycles are logged when you open the app or by the daily log.</string>
 </resources>

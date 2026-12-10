@@ -5,38 +5,36 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
-import com.zenin.ampy.ui.theme.AmpyTheme
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.navigation.NavController
-import com.zenin.ampy.ui.nav.NavRoute
-import com.zenin.ampy.ui.screen.About
 import com.zenin.ampy.ui.screen.BatteryMonitor
-import com.zenin.ampy.ui.screen.BatteryMonitorSettings
 import com.zenin.ampy.ui.screen.Dashboard
+import com.zenin.ampy.ui.screen.FloatingWindowSettings
 import com.zenin.ampy.ui.screen.History
 import com.zenin.ampy.ui.screen.Settings
-import com.zenin.ampy.ui.screen.FloatingWindowSettings
 import com.zenin.ampy.ui.screen.UniversalSupportLogcat
+import com.zenin.ampy.ui.theme.AmpyTheme
 import com.zenin.ampy.vm.BatteryInfoViewModel
 import com.zenin.ampy.vm.BatteryLogViewModel
 import com.zenin.ampy.vm.BatteryMonitorSettingsViewModel
@@ -45,13 +43,31 @@ import com.zenin.ampy.vm.HistoryInfoViewModel
 import com.zenin.ampy.vm.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
+private object Routes {
+    const val BATTERY = "dashboard"
+    const val MONITOR = "battery_monitor"
+    const val HISTORY = "history"
+    const val SETTINGS = "settings"
+    const val FLOATING = "floating_window_settings"
+    const val LOGCAT = "battery_logcat_experiment"
+}
+
+private data class Tab(
+    val route: String,
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+    @DrawableRes val selectedIcon: Int
+)
+
+private val tabs = listOf(
+    Tab(Routes.BATTERY, R.string.battery_short, R.drawable.home_24dp_1f1f1f_fill0_wght400_grad0_opsz24, R.drawable.home_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
+    Tab(Routes.MONITOR, R.string.monitor, R.drawable.speed_24dp_1f1f1f_fill0_wght400_grad0_opsz24, R.drawable.speed_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
+    Tab(Routes.HISTORY, R.string.nav_history, R.drawable.library_books_24dp_1f1f1f_fill0_wght400_grad0_opsz24, R.drawable.library_books_24dp_1f1f1f_fill1_wght400_grad0_opsz24)
+)
+
 @AndroidEntryPoint
 class ZeninMainActivity : ComponentActivity() {
 
-    // This list contains the top-level routes that will show the bottom navigation bar
-    private val topLevelRoutes = listOf(
-        "dashboard", "battery_monitor", "history", "settings"
-    )
     private val settingsViewModel: SettingsViewModel by viewModels()
     private val battMonViewModel: BatteryMonitorSettingsViewModel by viewModels()
     private val floatingWindowSettingsViewModel: FloatingWindowSettingsViewModel by viewModels()
@@ -59,86 +75,68 @@ class ZeninMainActivity : ComponentActivity() {
     private val historyInfoViewModel: HistoryInfoViewModel by viewModels()
     private val batteryLogViewModel: BatteryLogViewModel by viewModels()
 
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-            val useDarkTheme = (application as MainApplication).useDarkTheme
-            AmpyTheme(darkTheme = useDarkTheme) {
-                val navController = rememberNavController()
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route
+            AmpyTheme(darkTheme = (application as MainApplication).useDarkTheme) {
+                val nav = rememberNavController()
+                val currentRoute = nav.currentBackStackEntryAsState().value?.destination?.route
+                val openSettings = { nav.navigate(Routes.SETTINGS) }
+                val back: () -> Unit = { nav.popBackStack() }
+
                 Scaffold(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    // Only show the top bar when on a top-level screen
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     bottomBar = {
-                        if (currentRoute in topLevelRoutes) {
-                            BottomNavigationBar(navController)
+                        if (tabs.any { it.route == currentRoute }) {
+                            ShortNavigationBar {
+                                tabs.forEach { tab ->
+                                    val selected = tab.route == currentRoute
+                                    ShortNavigationBarItem(
+                                        selected = selected,
+                                        onClick = { nav.switchTab(tab.route) },
+                                        icon = { Icon(painterResource(if (selected) tab.selectedIcon else tab.icon), null) },
+                                        label = { Text(stringResource(tab.label)) }
+                                    )
+                                }
+                            }
                         }
                     }
-                )
-                { paddingValues ->
+                ) { padding ->
+                    // Screens draw their own top bar; only the bottom bar's space is taken here.
+                    val bottom = PaddingValues(bottom = padding.calculateBottomPadding())
                     NavHost(
-                        navController = navController,
-                        startDestination = "dashboard",
+                        navController = nav,
+                        startDestination = Routes.BATTERY,
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(bottom = paddingValues.calculateBottomPadding())
+                            .padding(bottom)
+                            .consumeWindowInsets(bottom)
                     ) {
-                        composable("dashboard") {
+                        composable(Routes.BATTERY) {
                             Dashboard(
-                                stringResource(R.string.app_name),
                                 batteryInfoViewModel,
                                 settingsViewModel,
                                 batteryLogViewModel,
-                                onOpenLogcatDetails = {
-                                    navController.navigate("battery_logcat_experiment")
-                                }
+                                onOpenLogcatDetails = { nav.navigate(Routes.LOGCAT) },
+                                onOpenSettings = openSettings
                             )
                         }
-                        composable("history") {
-                            History(
-                                historyInfoViewModel,
-                                stringResource(R.string.history)
-                            )
-                        }
-                        composable("settings")  {
-                            Settings(
-                                currentTitle = stringResource(R.string.settings),
-                                navController = navController,
-                                settingsVM = settingsViewModel
-                            )
-                        }
-                        composable("about")     { About(stringResource(R.string.about), navController) }
-                        composable("batt_mon_settings") {
-                            BatteryMonitorSettings(
-                                navController,
-                                battMonViewModel,
-                                stringResource(R.string.battery_monitor_entry_settings)
-                            )
-                        }
-                        composable("floating_window_settings") {
-                            FloatingWindowSettings(
-                                stringResource(R.string.floating_window_settings),
-                                navController,
-                                floatingWindowSettingsViewModel
-                            )
-                        }
-                        composable("battery_monitor") {
+                        composable(Routes.MONITOR) {
                             BatteryMonitor(
-                                stringResource(R.string.battery_monitor),
-                                navController,
-                                battMonViewModel
+                                battMonViewModel,
+                                onOpenFloatingWindowSettings = { nav.navigate(Routes.FLOATING) },
+                                onOpenSettings = openSettings
                             )
                         }
-                        composable("battery_logcat_experiment") {
-                            UniversalSupportLogcat(
-                                navController,
-                                batteryLogViewModel,
-                                stringResource(R.string.get_from_logcat_title)
-                            )
+                        composable(Routes.HISTORY) { History(historyInfoViewModel, openSettings) }
+                        composable(Routes.SETTINGS) {
+                            Settings(settingsViewModel, onBack = back, onOpenLogcat = { nav.navigate(Routes.LOGCAT) })
                         }
+                        composable(Routes.FLOATING) { FloatingWindowSettings(floatingWindowSettingsViewModel, back) }
+                        composable(Routes.LOGCAT) { UniversalSupportLogcat(batteryLogViewModel, back) }
                     }
                 }
             }
@@ -146,70 +144,8 @@ class ZeninMainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun BottomNavigationBar(navController: NavController) {
-    // Define the list of navigation routes using the data class
-    val navRoutes = listOf(
-        NavRoute(
-            "dashboard",
-            selectedIcon = ImageVector.vectorResource(id = R.drawable.home_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
-            unselectedIcon = ImageVector.vectorResource(id = R.drawable.home_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-            label = stringResource(R.string.nav_dashboard)
-        ),
-        NavRoute(
-            "battery_monitor",
-            selectedIcon = ImageVector.vectorResource(id = R.drawable.speed_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
-            unselectedIcon = ImageVector.vectorResource(id = R.drawable.speed_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-            label = stringResource(R.string.monitor)
-        ),
-        NavRoute(
-            "history",
-            selectedIcon = ImageVector.vectorResource(id = R.drawable.library_books_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
-            unselectedIcon = ImageVector.vectorResource(id = R.drawable.library_books_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-            label = stringResource(R.string.nav_history)
-        ),
-        NavRoute(
-            "settings",
-            selectedIcon = ImageVector.vectorResource(id = R.drawable.settings_24dp_1f1f1f_fill1_wght400_grad0_opsz24),
-            unselectedIcon = ImageVector.vectorResource(id = R.drawable.settings_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-            label = stringResource(R.string.settings)
-        ),
-    )
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
-    )
-    {
-        navRoutes.forEach { navRoute ->
-            val selected = currentDestination?.route == navRoute.route
-            NavigationBarItem(
-                alwaysShowLabel = false,
-                icon = {
-                    Icon(
-                        imageVector = if (selected) navRoute.selectedIcon else navRoute.unselectedIcon,
-                        contentDescription = navRoute.label
-                    )
-                },
-                label = { Text(navRoute.label) },
-                selected = selected,
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                onClick = {
-                    navController.navigate(navRoute.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
-        }
-    }
+private fun NavHostController.switchTab(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
 }

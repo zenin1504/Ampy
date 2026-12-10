@@ -1,5 +1,10 @@
 package com.zenin.ampy.ui.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.font.FontWeight
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,7 +32,6 @@ import com.zenin.ampy.data.model.BatteryInfo
 import com.zenin.ampy.data.util.formatTemperatureAsInt
 import com.zenin.ampy.nativelib.AmpyChartNative
 import com.zenin.ampy.nativelib.PowerStats
-import com.zenin.ampy.ui.screen.NormalBatteryCard
 import com.zenin.ampy.R
 
 data class PowerDataPoint(
@@ -88,65 +92,65 @@ fun CardWithPowerChart(
     onResetData: () -> Unit = {},
     onChartExpand: () -> Unit = {}
 ) {
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NormalBatteryCard(info)
-            Spacer(modifier = Modifier.weight(1f))
-            if (isExpanded) {
-                Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                    FilledTonalIconButton(
-                        onClick = onResetData,
-                        modifier = Modifier.size(36.dp),
-                        shapes = IconButtonDefaults.shapes()
-                    ) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceBright,
+        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp).animateContentSize()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = info.customTitle ?: stringResource(info.type.titleRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = info.value,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                if (isExpanded) {
+                    FilledTonalIconButton(onClick = onResetData, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.refresh_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-                            contentDescription = "Reset Chart Data"
+                            contentDescription = stringResource(R.string.reset)
                         )
                     }
                 }
-            }
-            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                FilledTonalIconButton(
-                    onClick = onChartExpand,
-                    modifier = Modifier.size(36.dp),
-                    shapes = IconButtonDefaults.shapes()
-                ) {
+                FilledTonalIconButton(onClick = onChartExpand, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        imageVector = if (isExpanded) ImageVector.vectorResource(id = R.drawable.keyboard_arrow_up_24dp_1f1f1f_fill0_wght400_grad0_opsz24) else ImageVector.vectorResource(
-                            id = R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24
+                        imageVector = ImageVector.vectorResource(
+                            id = if (isExpanded) R.drawable.keyboard_arrow_up_24dp_1f1f1f_fill0_wght400_grad0_opsz24
+                            else R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24
                         ),
-                        contentDescription = if (isExpanded) "Collapse" else "Expand"
+                        contentDescription = null
                     )
                 }
             }
-        }
-        if (isExpanded) {
-            Spacer(modifier = Modifier.height(4.dp))
-            PowerChart(
-                data = powerData,
-                isCelsius = isCelsius,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp)
-                    .padding(horizontal = 4.dp)
-            )
-            powerStats?.let { stats ->
-                Text(
-                    text = stringResource(
-                        R.string.power_chart_stats,
-                        stats.average,
-                        stats.peak,
-                        stats.samples
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+            if (isExpanded) {
+                Spacer(modifier = Modifier.height(12.dp))
+                PowerChart(
+                    data = powerData,
+                    isCelsius = isCelsius,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
                 )
+                powerStats?.let { stats ->
+                    Text(
+                        text = stringResource(
+                            R.string.power_chart_stats,
+                            stats.average,
+                            stats.peak,
+                            stats.samples
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
             }
         }
     }

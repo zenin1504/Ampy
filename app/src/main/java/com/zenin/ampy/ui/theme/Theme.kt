@@ -1,8 +1,11 @@
 package com.zenin.ampy.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -37,6 +40,7 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerLowest = AmpyDarkBackground,
     surfaceContainerLow = AmpyDarkSurface,
     surfaceContainerHigh = Color(0xFF1D2E28),
+    surfaceBright = Color(0xFF22332D),
     surfaceContainerHighest = AmpyDarkSurfaceVariant,
     outline = AmpyDarkOutline,
     outlineVariant = Color(0xFF5B6B65)
@@ -65,11 +69,13 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = AmpyLightBackground,
     surfaceContainerHigh = Color(0xFFE4ECE8),
+    surfaceBright = Color.White,
     surfaceContainerHighest = AmpyLightSurfaceVariant,
     outline = AmpyLightOutline,
     outlineVariant = Color(0xFFBCCBC5)
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AmpyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -79,7 +85,8 @@ fun AmpyTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
-        dynamicColor -> {
+        // Dynamic color needs Android 12; older releases have no system palette.
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
@@ -98,8 +105,9 @@ fun AmpyTheme(
         }
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
         typography = AmpyTypography,
         content = content
     )
