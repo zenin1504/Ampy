@@ -29,13 +29,11 @@ class BatteryLogRepository @Inject constructor() {
         "motorola" to listOf(XiaomiLogParser(), MotoLogParser(), FallbackLogParser())
     )
 
-    private data class NativeSpec(val marker: String, val mode: Int)
-
-    private fun LogParser.nativeSpec(): NativeSpec? = when (this) {
-        is XiaomiLogParser -> NativeSpec("chargerType=", AmpyLogNative.MODE_XIAOMI)
-        is OPlusLogParser -> NativeSpec("type", AmpyLogNative.MODE_OPLUS)
-        is MotoLogParser -> NativeSpec("uevent", AmpyLogNative.MODE_MOTO)
-        is FallbackLogParser -> NativeSpec("=", AmpyLogNative.MODE_FALLBACK)
+    private fun LogParser.nativeMode(): Int? = when (this) {
+        is XiaomiLogParser -> AmpyLogNative.MODE_XIAOMI
+        is OPlusLogParser -> AmpyLogNative.MODE_OPLUS
+        is MotoLogParser -> AmpyLogNative.MODE_MOTO
+        is FallbackLogParser -> AmpyLogNative.MODE_FALLBACK
         else -> null
     }
 
@@ -67,13 +65,12 @@ class BatteryLogRepository @Inject constructor() {
             Log.d("BatteryLogRepository", "Parsers = ${parsers.map { it::class.simpleName }}")
 
             if (AmpyLogNative.isAvailable) {
-                val specs = parsers.mapNotNull { it.nativeSpec() }
-                if (specs.size == parsers.size) {
+                val modes = parsers.mapNotNull { it.nativeMode() }
+                if (modes.size == parsers.size) {
                     try {
                         val nativeResult = AmpyLogNative.parseFirst(
                             lines.toTypedArray(),
-                            specs.map { it.marker }.toTypedArray(),
-                            IntArray(specs.size) { specs[it].mode }
+                            modes.toIntArray()
                         )
                         // null here means "no matching line", not "native failed".
                         return@withContext nativeResult

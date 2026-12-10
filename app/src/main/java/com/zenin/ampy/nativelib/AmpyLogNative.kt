@@ -23,7 +23,6 @@ object AmpyLogNative {
 
     external fun parseFirst(
         lines: Array<String>,
-        markers: Array<String>,
         modes: IntArray
     ): Map<String, String>?
 }

@@ -51,6 +51,10 @@ fn find_case_insensitive(haystack: &[u16], needle: &[u16], from: usize) -> Optio
     if needle.is_empty() {
         return Some(from);
     }
+    // Without this, a line shorter than the needle indexes past its end and the panic aborts the app.
+    if needle.len() > haystack.len() {
+        return None;
+    }
     for i in from..=haystack.len().saturating_sub(needle.len()) {
         if (0..needle.len()).all(|j| ascii_lower(haystack[i + j]) == ascii_lower(needle[j])) {
             return Some(i);
@@ -204,10 +208,16 @@ fn parse_moto(line: &[u16]) -> ParsedMap {
     parse_split_payload(&payload, b',' as u16, false)
 }
 
+fn contains(line: &[u16], needle: &str) -> bool {
+    let needle = ascii_u16(needle);
+    line.windows(needle.len()).any(|window| window == needle.as_slice())
+}
+
 fn matches_xiaomi(line: &[u16]) -> bool {
+    let needle = ascii_u16("chargerType=");
     match line
-        .windows(12)
-        .position(|window| window == ascii_u16("chargerType="))
+        .windows(needle.len())
+        .position(|window| window == needle.as_slice())
     {
         Some(pos) => pos == 0 || !is_ascii_word(line[pos - 1]),
         None => false,
@@ -236,12 +246,8 @@ fn matches_oplus(line: &[u16]) -> bool {
 
 fn matches_fallback(line: &[u16]) -> bool {
     line.contains(&(b'=' as u16))
-        && line
-            .windows(14)
-            .all(|window| window != ascii_u16("BatteryService"))
-        && line
-            .windows(12)
-            .all(|window| window != ascii_u16("charge_time:"))
+        && !contains(line, "BatteryService")
+        && !contains(line, "charge_time:")
 }
 
 fn matches_moto(line: &[u16]) -> bool {
@@ -305,36 +311,24 @@ fn to_java_map(env: &mut JNIEnv<'_>, parsed: &ParsedMap) -> Result<jobject, ()> 
 fn parse_first_impl(
     env: &mut JNIEnv<'_>,
     lines: jobjectArray,
-    markers: jobjectArray,
     modes: jintArray,
 ) -> Result<jobject, ()> {
-    if lines.is_null() || markers.is_null() || modes.is_null() {
+    if lines.is_null() || modes.is_null() {
         return Err(());
     }
 
     let lines = unsafe { JObjectArray::from_raw(lines) };
-    let markers = unsafe { JObjectArray::from_raw(markers) };
     let modes = unsafe { JIntArray::from_raw(modes) };
 
     let line_count = env.get_array_length(&lines).map_err(|_| ())?;
-    let marker_count = env.get_array_length(&markers).map_err(|_| ())?;
     let mode_count = env.get_array_length(&modes).map_err(|_| ())?;
-    let spec_count = marker_count.min(mode_count);
-    if spec_count == 0 {
+    if mode_count == 0 {
         return Err(());
     }
 
-    let mut raw_modes = vec![0i32; spec_count as usize];
-    env.get_int_array_region(&modes, 0, &mut raw_modes)
+    let mut specs = vec![0i32; mode_count as usize];
+    env.get_int_array_region(&modes, 0, &mut specs)
         .map_err(|_| ())?;
-
-    let mut specs: Vec<(i32, U16)> = Vec::with_capacity(spec_count as usize);
-    for i in 0..spec_count {
-        let marker = env.get_object_array_element(&markers, i).map_err(|_| ())?;
-        if !marker.as_raw().is_null() {
-            specs.push((raw_modes[i as usize], read_u16(env, &marker)?));
-        }
-    }
 
     for line_index in (0..line_count).rev() {
         let line_ref = env
@@ -345,11 +339,11 @@ fn parse_first_impl(
         }
         let line = read_u16(env, &line_ref)?;
 
-        for (mode, _marker) in &specs {
-            if !matches_spec(&line, *mode) {
+        for &mode in &specs {
+            if !matches_spec(&line, mode) {
                 continue;
             }
-            let parsed = parse_spec(&line, *mode);
+            let parsed = parse_spec(&line, mode);
             if !parsed.is_empty() {
                 return to_java_map(env, &parsed);
             }
@@ -363,10 +357,9 @@ pub extern "C" fn Java_com_zenin_ampy_nativelib_AmpyLogNative_parseFirst<'local>
     mut env: JNIEnv<'local>,
     _thiz: JObject<'local>,
     lines: jobjectArray,
-    markers: jobjectArray,
     modes: jintArray,
 ) -> jobject {
-    parse_first_impl(&mut env, lines, markers, modes).unwrap_or_else(|_| ptr::null_mut())
+    parse_first_impl(&mut env, lines, modes).unwrap_or_else(|_| ptr::null_mut())
 }
 
 #[cfg(test)]
@@ -379,6 +372,16 @@ mod tests {
             .find(|entry| entry.0 == wanted)
             .map(|entry| entry.1.clone())
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn short_and_empty_lines_do_not_panic() {
+        for line in ["", "ty", "uev"] {
+            let line = ascii_u16(line);
+            for mode in [MODE_XIAOMI, MODE_OPLUS, MODE_FALLBACK, MODE_MOTO] {
+                assert!(!matches_spec(&line, mode));
+            }
+        }
     }
 
     #[test]
