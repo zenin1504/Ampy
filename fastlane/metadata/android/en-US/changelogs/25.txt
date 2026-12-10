@@ -1,0 +1,1 @@
+1.10.2-R: cleaner Battery and Monitor screens with shorter labels, tidier reading tiles and fewer headers.
