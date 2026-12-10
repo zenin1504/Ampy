@@ -1,0 +1,1 @@
+1.10.0-R: new green Material 3 Expressive UI with Battery, Monitor and History tabs. New root mode: real battery health from kernel capacity, every power_supply value in readable units with live change highlight, search and share. Fixes a native log parser crash and a launch crash on Android 7-11.
