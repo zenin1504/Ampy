@@ -1,3 +1,6 @@
+Haze (dev.chrisbanes.haze) — Copyright © Chris Banes
+Licensed under the Apache License, Version 2.0 (full text below)
+
 Material Icons — Copyright © Google LLC
 Licensed under the Apache License, Version 2.0
 

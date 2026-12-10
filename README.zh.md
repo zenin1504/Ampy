@@ -1,68 +1,60 @@
-# PlusPlusBattery - 加加电池 （第三方欧加手机电池信息查看工具）
+# Ampy
 
 简体中文 | [繁體中文](./README.zh-Hant.md) | [English](./README.md)
 
-## 简介
+Ampy 是一款适用于 Android 7.0+（API 24+）的轻量电池信息应用，主要针对小米 / Redmi / POCO 手机优化，其他设备同样可用。它是 Runhui Zhou 的 [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery) 的分支。
 
-`加加电池` 是一款适合一加宝宝体质的简单电池信息显示和电池寿命估算应用，提供实时电池状态监测，并能在特定条件下评估电池的完全充电容量和硅碳负极电池未经补偿的相对原始的容量和健康度。Oppo和Realme机型也适用。
+## 功能
 
-## 特性
+- **实时电池读数**：电量、状态、功率、温度、健康、循环次数、电压和电流，并附有实时功率与温度图表。充电时电流为正，放电时为负。
+- **电池监视器**：在通知栏或悬浮窗中显示所选读数，显示哪些项目由你决定。
+- **循环次数历史**：每天自动或手动记录循环次数，并可导出为 CSV。
+- **Logcat 电池数据**（实验性）：读取部分 ROM 输出到 logcat 的电池数据。支持小米、一加 / OPPO / realme、摩托罗拉，以及通用后备解析。开启 Root 模式后通过 su 读取。
+- **Root 模式**（可选）：显示内核在 `/sys/class/power_supply` 下提供的所有数值，适用于任何设备：
+  - 根据满充容量与设计容量计算的真实电池健康度，以及循环次数和电池芯片自身报告的健康度（如有）
+  - 易读的单位（V、mA、mAh、°C、小时），下方保留原始数值
+  - 高亮显示自上次刷新以来变化的数值
+  - 搜索所有数值，并可将完整数据以文本分享
+- **HyperOS 风格界面**，带悬浮液态玻璃标签栏，浅色和深色均为中性灰色主题。
 
-- **实时电池信息**：无需Root权限显示当前电池电量、电压、电流、充放功率（支持显示图表）、健康状态等信息。
-- **电池寿命估算**：仅在电量达到100%且电流在0-25mA范围内时，计算并记录完全充电容量，以此估算电池的健康状况和寿命。不代表真实值。只是估算值。
-- **历史循环次数记录**: 自动或手动记录当天的循环次数并记录在本地Room数据库中，用户可在历史页查看，以及导出到csv文件。
-- **实时电池监控**: 在悬浮窗或通知栏显示实时电池信息。悬浮窗和显示条目可以自定义。
-- **Root模式**: 需要Root权限读取额外信息。
-- **当前剩余电量**: 通过读取/sys/class/oplus_chg/battery/battery_rm获取的值。此值随电量变动。
-- **完全充满时的容量（battery_fcc）（Root模式）**: 通过读取/sys/class/oplus_chg/battery/battery_fcc获取的值。此值随充放使用上下浮动。
-- **原始完全充满时的容量（Root模式）**: 通过反推得到的未经偏移量补偿的fcc值。目前的硅碳负极电池会有算法通过偏移量对不同的截止电压进行fcc的补偿。
-- **电池健康（battery_soh）（Root模式）**: 通过读取/sys/class/oplus_chg/battery/battery_soh获取的值。此值随充放使用上下浮动。
-- **原始电池健康（Root模式）**: 通过反推得到的未经偏移量补偿的soh值。目前的硅碳负极电池会有算法通过偏移量对不同的截止电压进行soh的补偿。
-- **截止电压（vbat_uv）（Root模式）**: 通过读取/sys/class/oplus_chg/battery/vbat_uv获取的值。低于此电压会关机。
-- **电池序列号（battery_sn）（Root模式）**: 通过读取/sys/class/oplus_chg/battery/battery_sn获取的值。
-- **电池生产日期（battery_manu_date）（Root模式）**: 通过读取/sys/class/oplus_chg/battery/battery_manu_date获取的值。
-- **Qmax (batt_qmax) （Root模式）**: Qmax 指的是电池的化学容量。该容量的值与负载无关。这是电池在极低负载电流下能够释放的容量，通常以 mAh 表示。在系统中，此值会因某些条件而发生变化。
-- **自定义显示条目（Root 模式）**: 为通用设备支持的自定义条目, 预设配置文件可供选择，读取linux power_supply目录下的文件可以显示电池容量和循环计数。当然你也可以添加其他任意路径来读取你想要的数据。用户也可以自行导出配置进行分享或者导入外部配置。
+## 设备支持
 
-## 实验性功能
-- **从logcat获取电池信息（Root模式）**: 这个APP可以从logcat读取某些设备的电池数据。目前支持某些欧加、摩托罗拉、小米设备（根据不同设备和系统是情况而定，适配很局限）。
+| 设备 | 支持情况 |
+| --- | --- |
+| 小米 / Redmi / POCO | 主要目标。专用 logcat 解析器，监视器通知更稳定。 |
+| 一加 / OPPO / realme | 保留 PlusPlusBattery 原有的 logcat 解析。 |
+| 其他 Android 设备 | 标准读数均可用；Root 模式和后备解析取决于内核或 ROM 提供的数据。 |
 
-## 截图
-
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_1.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_2.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_3.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_4.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_5.jpg" width="200"/>
-</p>
+Root 模式和 logcat 能显示哪些内容，取决于内核和 ROM。
 
 ## 下载
 
-[<img src="https://f-droid.org/badge/get-it-on-zh-hans.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/en/packages/com.dijia1124.plusplusbattery/)
+从 [GitHub Releases](https://github.com/zenin1504/Ampy/releases) 下载已签名的 APK。版本名中的 `-R` 表示包含 Rust 原生核心。F-Droid 上架申请中。
 
-或从[Github Release](https://github.com/dijia1124/PlusPlusBattery/releases)页下载APK
+## 使用建议
 
-## 安装
+1. 安装 APK 并打开 Ampy。
+2. （可选）在设置中开启 **Root 模式**，并在提示时授予 root 权限。
+3. （可选）为了让监视器通知稳定运行，请关闭 Ampy 的电池优化。HyperOS / MIUI 还需允许 **自启动**；ColorOS 需允许 **自动启动**。
 
-1. 确保您的一加设备运行较新的ColorOS或OxygenOS（比如ColorOS 16），或是较新的类原生系统。
-2. 前往Release页面下载并安装APK文件。
-3. 运行APP。
-4. （可选）授予root权限
-5. （可选）对于通知栏电池监控：加加电池的电池优化/后台限制需要在系统设置里关闭。另外，对于 ColorOS 用户，还需要在系统设置中启用加加电池的“自启动”权限，以使通知栏电池监控服务根据屏幕开启/关闭正确恢复/暂停。
-6. （可选）对于非欧加设备，用户可以在设置页面关闭 “显示欧加专属条目” 从而隐藏Root模式下不相关的条目，并且编辑自定义条目满足使用需求。
+## 构建
 
-## 鸣谢
+需要：JDK 17、Android SDK（platform 37）、NDK 27.2.12479018、Rust（版本见 `rust/rust-toolchain.toml`）以及 [cargo-ndk](https://github.com/bbqsrc/cargo-ndk)。
 
-感谢 [@shminer](https://github.com/shminer) 提供对fcc&soh偏移量相关的内核源码、算法和思路。
+```sh
+./gradlew assembleDebug        # 构建 Rust 库和 APK
+./gradlew testDebugUnitTest    # 应用单元测试
+(cd rust && cargo test --locked)
+```
 
-## 贡献者
-<a href="https://github.com/dijia1124/plusplusbattery/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=dijia1124/plusplusbattery" />
-</a>
+Rust 核心位于 `rust/`（见 `rust/README.md`）。如果原生库加载失败，Ampy 会改用 Kotlin 实现。
 
-## 开源许可
+## 致谢
 
-本项目采用 MIT 许可证。详情请参阅项目中的 `LICENSE` 文件。
+- Runhui Zhou 及贡献者的 [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery)，Ampy 基于此项目。
+- [@shminer](https://github.com/shminer) 为原项目提供内核源码以及 FCC / SOH 相关见解。
+- Google 的 Material Icons，见 `THIRD_PARTY_NOTICES.md`。
+
+## 许可证
+
+MIT。见 `LICENSE`。

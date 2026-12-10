@@ -1,0 +1,1 @@
+1.10.4-R: new HyperOS-style UI with a floating glass tab bar. Fixes Root mode calling su every second (a Magisk toast each time); logcat is now read only while its page is visible. Updated READMEs.
