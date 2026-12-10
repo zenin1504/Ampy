@@ -32,6 +32,7 @@ import com.zenin.ampy.ui.screen.BatteryMonitor
 import com.zenin.ampy.ui.screen.Dashboard
 import com.zenin.ampy.ui.screen.FloatingWindowSettings
 import com.zenin.ampy.ui.screen.History
+import com.zenin.ampy.ui.screen.RootData
 import com.zenin.ampy.ui.screen.Settings
 import com.zenin.ampy.ui.screen.UniversalSupportLogcat
 import com.zenin.ampy.ui.theme.AmpyTheme
@@ -50,6 +51,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val FLOATING = "floating_window_settings"
     const val LOGCAT = "battery_logcat_experiment"
+    const val ROOT = "root_data"
 }
 
 private data class Tab(
@@ -121,7 +123,8 @@ class ZeninMainActivity : ComponentActivity() {
                                 settingsViewModel,
                                 batteryLogViewModel,
                                 onOpenLogcatDetails = { nav.navigate(Routes.LOGCAT) },
-                                onOpenSettings = openSettings
+                                onOpenSettings = openSettings,
+                                onOpenRootData = { nav.navigate(Routes.ROOT) }
                             )
                         }
                         composable(Routes.MONITOR) {
@@ -137,6 +140,7 @@ class ZeninMainActivity : ComponentActivity() {
                         }
                         composable(Routes.FLOATING) { FloatingWindowSettings(floatingWindowSettingsViewModel, back) }
                         composable(Routes.LOGCAT) { UniversalSupportLogcat(batteryLogViewModel, back) }
+                        composable(Routes.ROOT) { RootData(settingsViewModel, back) }
                     }
                 }
             }

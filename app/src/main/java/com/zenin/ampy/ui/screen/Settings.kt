@@ -1,6 +1,7 @@
 package com.zenin.ampy.ui.screen
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,7 @@ fun Settings(
     val followSystemTheme by settingsVM.followSystemTheme.collectAsState()
     val dailyHistoryEnabled by settingsVM.dailyHistoryEnabled.collectAsState()
     val refreshInterval by settingsVM.refreshInterval.collectAsState()
+    val rootMode by settingsVM.rootMode.collectAsState()
     var showRefreshDialog by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     val versionName = remember {
@@ -110,6 +112,25 @@ fun Settings(
                         }
                     )
                 )
+            }
+
+            item { SectionHeader(stringResource(R.string.root_mode)) }
+            item {
+                SegmentedGroup(listOf {
+                    SwitchPref(
+                        title = stringResource(R.string.root_mode),
+                        summary = stringResource(R.string.root_mode_summary),
+                        icon = R.drawable.build_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                        checked = rootMode,
+                        onCheckedChange = { on ->
+                            settingsVM.setRootMode(on) { granted ->
+                                if (!granted) {
+                                    Toast.makeText(context, context.getString(R.string.root_denied), Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    )
+                })
             }
 
             item { SectionHeader(stringResource(R.string.history)) }

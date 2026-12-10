@@ -49,7 +49,9 @@ import com.zenin.ampy.ui.components.DeviceCard
 import com.zenin.ampy.ui.components.PowerDataPoint
 import com.zenin.ampy.ui.components.ReadingGrid
 import com.zenin.ampy.ui.components.ReadingTile
+import com.zenin.ampy.ui.components.PrefItem
 import com.zenin.ampy.ui.components.SectionHeader
+import com.zenin.ampy.ui.components.SegmentedGroup
 import com.zenin.ampy.ui.components.SettingsAction
 import com.zenin.ampy.ui.components.SwitchPref
 import com.zenin.ampy.ui.components.page
@@ -69,8 +71,10 @@ fun Dashboard(
     settingsViewModel: SettingsViewModel,
     batteryLogViewModel: BatteryLogViewModel,
     onOpenLogcatDetails: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenRootData: () -> Unit
 ) {
+    val rootMode by settingsViewModel.rootMode.collectAsState()
     val isMultiply by batteryInfoViewModel.isMultiply.collectAsState()
     val isDualBatt by batteryInfoViewModel.isDualBatt.collectAsState()
     val selectedMagnitude by batteryInfoViewModel.selectedMagnitude.collectAsState()
@@ -168,6 +172,19 @@ fun Dashboard(
                         @Composable { m: Modifier -> ReadingTile(info, m, icon, action) }
                     }
                 ReadingGrid(tiles)
+            }
+            if (rootMode) {
+                item { SectionHeader(stringResource(R.string.root_mode)) }
+                item {
+                    SegmentedGroup(listOf {
+                        PrefItem(
+                            title = stringResource(R.string.all_battery_data),
+                            summary = stringResource(R.string.all_battery_data_summary),
+                            icon = R.drawable.build_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            onClick = onOpenRootData
+                        )
+                    })
+                }
             }
             item { SectionHeader(stringResource(R.string.device_and_battery)) }
             item { DeviceCard(deviceInfo, batteryCapacityMah, onOpenLogcatDetails) }

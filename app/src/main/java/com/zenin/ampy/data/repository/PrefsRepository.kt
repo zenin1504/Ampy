@@ -22,6 +22,7 @@ import com.zenin.ampy.data.util.MONITOR_VISIBLE_ENTRIES
 import com.zenin.ampy.data.util.POWER_CHART_EXPANDED_KEY
 import com.zenin.ampy.data.util.REFRESH_INTERVAL_KEY
 import com.zenin.ampy.data.util.IS_CELSIUS
+import com.zenin.ampy.data.util.ROOT_MODE_KEY
 import com.zenin.ampy.data.util.dataStore
 import com.zenin.ampy.service.DailyHistoryWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -173,5 +174,11 @@ class PrefsRepository @Inject constructor (
 
     suspend fun setIsCelsius(isCelsius: Boolean) {
         dataStore.edit { it[IS_CELSIUS] = isCelsius }
+    }
+
+    val rootMode: Flow<Boolean> = dataStore.data.map { it[ROOT_MODE_KEY] ?: false }
+
+    suspend fun setRootMode(enabled: Boolean) {
+        dataStore.edit { it[ROOT_MODE_KEY] = enabled }
     }
 }

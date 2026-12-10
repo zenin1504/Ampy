@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import com.zenin.ampy.data.repository.RootRepository
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -66,6 +67,18 @@ class SettingsViewModel @Inject constructor(
     fun setIsCelsius(isCelsius: Boolean) {
         viewModelScope.launch {
             prefs.setIsCelsius(isCelsius)
+        }
+    }
+
+    val rootMode: StateFlow<Boolean> = prefs.rootMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+
+    /** Turns root mode on only if su actually grants root; reports the result. */
+    fun setRootMode(enabled: Boolean, onResult: (granted: Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val granted = !enabled || RootRepository.hasRoot()
+            prefs.setRootMode(enabled && granted)
+            onResult(granted)
         }
     }
 }

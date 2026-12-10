@@ -25,3 +25,4 @@ val FLOATING_WINDOW_TEXT_SHADOW = booleanPreferencesKey("floating_window_text_sh
 val FLOATING_WINDOW_FONT_WEIGHT = intPreferencesKey("floating_window_font_weight")
 val FLOATING_WINDOW_TEXT_STROKE_ENABLED = booleanPreferencesKey("floating_window_text_stroke_enabled")
 val IS_CELSIUS = booleanPreferencesKey("is_celsius")
+val ROOT_MODE_KEY = booleanPreferencesKey("root_mode")
