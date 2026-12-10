@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,17 +116,22 @@ fun RootData(settingsViewModel: SettingsViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
                 )
             }
-            list.forEach { supply ->
-                val rows = supply.values.filter { (k, v) ->
-                    query.isBlank() || k.contains(query, ignoreCase = true) || v.contains(query, ignoreCase = true)
-                }
-                if (rows.isEmpty()) return@forEach
-                item(key = "h-${supply.name}") { SectionHeader("${supply.name} · ${rows.size}") }
-                items(rows.size, key = { "${supply.name}/${rows[it].first}" }) { i ->
-                    val (key, raw) = rows[i]
-                    ValueRow(key, raw, "${supply.name}/$key" in changed, getListItemShape(i, rows.size))
-                }
-            }
+            supplyRows(list, query, changed)
+        }
+    }
+}
+
+/** One section per supply. Keys are positional: drivers may print a property twice (usb TYPE on onyx). */
+internal fun LazyListScope.supplyRows(list: List<PowerSupply>, query: String, changed: Set<String>) {
+    list.forEachIndexed { s, supply ->
+        val rows = supply.values.filter { (k, v) ->
+            query.isBlank() || k.contains(query, ignoreCase = true) || v.contains(query, ignoreCase = true)
+        }
+        if (rows.isEmpty()) return@forEachIndexed
+        item(key = "h$s") { SectionHeader("${supply.name} · ${rows.size}") }
+        items(rows.size, key = { "r$s-$it" }) { i ->
+            val (key, raw) = rows[i]
+            ValueRow(key, raw, "${supply.name}/$key" in changed, getListItemShape(i, rows.size))
         }
     }
 }
