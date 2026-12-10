@@ -1,0 +1,1 @@
+1.10.5-R: HyperOS-style switches and stronger liquid-glass blur on the tab and title bars.

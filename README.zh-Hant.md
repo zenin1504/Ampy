@@ -1,68 +1,60 @@
-# PlusPlusBattery - OPlus 裝置電池資訊檢視器
+# Ampy
 
 [简体中文](./README.zh.md) | 繁體中文 | [English](./README.md)
 
-## 簡介
-
-`PlusPlusBattery` 是一款輕量級的電池資訊與健康度評估工具，專為 OnePlus/Oppo/Realme 裝置（並支援通用裝置）量身打造。它能即時監控電池狀態，並在特定條件下評估矽碳負極電池的完全充電容量（FCC）、未經補償的原始 FCC 及健康狀態（SOH）。
+Ampy 是一款適用於 Android 7.0+（API 24+）的輕量電池資訊應用程式，主要針對小米 / Redmi / POCO 手機最佳化，其他裝置同樣可用。它是 Runhui Zhou 的 [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery) 的分支。
 
 ## 功能
 
-- **即時電池資訊**：無需 root 權限即可顯示目前電量、電壓、電流、充放電功率圖表及健康狀態。
-- **電池健康度評估**：僅在電量達到 100% 且電池電流介於 0 至 25 mA 之間時，計算並記錄完全充電容量。此數值用於評估電池健康度與壽命，並非精確值，僅為估算。
-- **循環次數歷史記錄**：自動或手動記錄每日的電池循環次數，並使用 Room 資料庫儲存於本機。使用者可在歷史頁面檢視，並匯出為 CSV 檔案。
-- **即時電池監控**：在可自訂的懸浮視窗或通知區域中顯示電池指標。資訊項目可自訂。
-- **Root 模式**：需要 root 權限以讀取額外資訊。
-- **目前剩餘容量 (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/battery_rm`。此數值會隨電量變化。
-- **完全充電容量 (battery_fcc) (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/battery_fcc`。此數值會根據充放電行為波動。
-- **原始完全充電容量 (Root 模式)**：反向計算得出的未補償 FCC。矽碳負極電池通常會根據低電壓閾值進行演算法補償。
-- **電池健康度 (battery_soh) (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/battery_soh`。此數值會隨使用情況波動。
-- **原始電池健康度 (Root 模式)**：反向計算得出的未補償 SOH。矽碳負極電池通常會根據低電壓閾值進行補償。
-- **電池低電壓閾值 (vbat_uv) (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/vbat_uv`。當電壓低於此閾值時，裝置將會關機。
-- **電池序號 (battery_sn) (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/battery_sn`。
-- **電池製造日期 (battery_manu_date) (Root 模式)**：讀取自 `/sys/class/oplus_chg/battery/battery_manu_date`。
-- **Qmax (batt_qmax) (Root 模式)**：Qmax 指的是電池的化學容量。此容量值與負載無關，代表電池在極低負載電流下可釋放的容量，通常以 mAh 表示。在系統中，此數值會因某些條件觸發而改變。
-- **自訂項目 (Root 模式)**：為通用裝置提供可自訂的項目，預設會顯示來自通用 Linux power_supply 檔案的充電循環次數和 FCC。您也可以隨意新增任何其他可讀取的路徑。使用者還可以匯出/匯入自訂設定檔。
+- **即時電池讀數**：電量、狀態、功率、溫度、健康、循環次數、電壓和電流，並附有即時功率與溫度圖表。充電時電流為正，放電時為負。
+- **電池監視器**：在通知列或懸浮視窗中顯示所選讀數，顯示哪些項目由你決定。
+- **循環次數歷史**：每天自動或手動記錄循環次數，並可匯出為 CSV。
+- **Logcat 電池資料**（實驗性）：讀取部分 ROM 輸出到 logcat 的電池資料。支援小米、一加 / OPPO / realme、摩托羅拉，以及通用備援解析。開啟 Root 模式後透過 su 讀取。
+- **Root 模式**（選用）：顯示核心在 `/sys/class/power_supply` 下提供的所有數值，適用於任何裝置：
+  - 根據滿充容量與設計容量計算的真實電池健康度，以及循環次數和電池晶片本身回報的健康度（如有）
+  - 易讀的單位（V、mA、mAh、°C、小時），下方保留原始數值
+  - 醒目顯示自上次重新整理以來變化的數值
+  - 搜尋所有數值，並可將完整資料以文字分享
+- **HyperOS 風格介面**，帶懸浮液態玻璃分頁列，淺色和深色皆為中性灰色主題。
 
-## 實驗性功能
-- **從 Logcat 獲取電池資料 (Root 模式)**：對於某些裝置，本應用程式可以從 logcat 中提取電池相關資料。目前支援部分 OPlus、Moto 和小米裝置（支援程度因型號和系統而異）。
+## 裝置支援
 
-## 螢幕截圖
+| 裝置 | 支援情況 |
+| --- | --- |
+| 小米 / Redmi / POCO | 主要目標。專用 logcat 解析器，監視器通知更穩定。 |
+| 一加 / OPPO / realme | 保留 PlusPlusBattery 原有的 logcat 解析。 |
+| 其他 Android 裝置 | 標準讀數皆可用；Root 模式和備援解析取決於核心或 ROM 提供的資料。 |
 
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_1.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_2.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_3.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_4.jpg" width="200"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/Screenshot_5.jpg" width="200"/>
-</p>
+Root 模式和 logcat 能顯示哪些內容，取決於核心和 ROM。
 
 ## 下載
 
-[<img src="https://f-droid.org/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/en/packages/com.dijia1124.plusplusbattery/)
+從 [GitHub Releases](https://github.com/zenin1504/Ampy/releases) 下載已簽署的 APK。版本名稱中的 `-R` 表示包含 Rust 原生核心。F-Droid 上架申請中。
 
-或從 [Github Release](https://github.com/dijia1124/PlusPlusBattery/releases) 下載 APK
+## 使用建議
 
-## 安裝
+1. 安裝 APK 並開啟 Ampy。
+2. （選用）在設定中開啟 **Root 模式**，並在提示時授予 root 權限。
+3. （選用）為了讓監視器通知穩定運作，請關閉 Ampy 的電池最佳化。HyperOS / MIUI 還需允許 **自動啟動**；ColorOS 需允許 **自動啟動**。
 
-1. 確保您的 OnePlus 裝置正在執行較新版本的 ColorOS 或 OxygenOS（例如 ColorOS 16），或較新的 AOSP-based ROM。
-2. 前往 Release 頁面下載並安裝 APK。
-3. 啟動應用程式。
-4. （可選）授予 root 權限。
-5. （可選）若要使用電池監控通知：需在系統設定中關閉 PlusPlusBattery 的電池最佳化。此外，對於 ColorOS 使用者，還需要在系統設定中為 PlusPlusBattery 啟用「自動啟動」權限，以確保監控服務能根據螢幕開啟/關閉狀態正常地恢復/暫停。
-6. （可選）對於非 Oppo/OnePlus/Realme 裝置，您可能會想停用「顯示 OPlus 專屬項目」選項以隱藏 root 模式下那些無用的資料，並編輯自訂項目以符合您的需求。
+## 建置
 
-## 鳴謝
+需要：JDK 17、Android SDK（platform 37）、NDK 27.2.12479018、Rust（版本見 `rust/rust-toolchain.toml`）以及 [cargo-ndk](https://github.com/bbqsrc/cargo-ndk)。
 
-特別感謝 [@shminer](https://github.com/shminer) 提供核心原始碼、演算法邏輯以及有關 FCC 和 SOH 補償的見解。
+```sh
+./gradlew assembleDebug        # 建置 Rust 程式庫和 APK
+./gradlew testDebugUnitTest    # 應用程式單元測試
+(cd rust && cargo test --locked)
+```
 
-## 貢獻者
-<a href="https://github.com/dijia1124/plusplusbattery/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=dijia1124/plusplusbattery" />
-</a>
+Rust 核心位於 `rust/`（見 `rust/README.md`）。如果原生程式庫載入失敗，Ampy 會改用 Kotlin 實作。
 
-## 授權條款
+## 致謝
 
-本專案採用 MIT 授權條款。詳情請參閱 `LICENSE` 檔案。
+- Runhui Zhou 及貢獻者的 [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery)，Ampy 以此專案為基礎。
+- [@shminer](https://github.com/shminer) 為原專案提供核心原始碼以及 FCC / SOH 相關見解。
+- Google 的 Material Icons，見 `THIRD_PARTY_NOTICES.md`。
+
+## 授權
+
+MIT。見 `LICENSE`。
