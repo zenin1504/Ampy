@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.os.IBinder
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -45,6 +46,12 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
+    companion object {
+        private val _running = MutableStateFlow(false)
+        /** True while the window is on screen. */
+        val running = _running.asStateFlow()
+    }
+
 
     private lateinit var windowManager: WindowManager
     private lateinit var floatingView: View
@@ -101,6 +108,11 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
             return START_NOT_STICKY
         }
 
+        // The permission can be revoked before Android restarts this service.
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         val params = WindowManager.LayoutParams(
@@ -182,6 +194,7 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
         lifecycleOwner.resume()
 
         windowManager.addView(floatingView, params)
+        _running.value = true
 
         startUpdating()
 
@@ -190,10 +203,9 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
 
     private fun startUpdating() {
         updateJob = serviceScope.launch {
-            val interval = prefsRepo.refreshInterval.first()
             while (isActive) {
                 _batteryInfoText.value = fetchBatteryInfo()
-                delay(interval.toLong())
+                delay(prefsRepo.refreshInterval.first().toLong())
             }
         }
     }
@@ -222,6 +234,7 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
 
     override fun onDestroy() {
         super.onDestroy()
+        _running.value = false
         serviceScope.cancel()
         if (::floatingView.isInitialized) {
             windowManager.removeView(floatingView)

@@ -1,7 +1,7 @@
 Ampy is a lightweight battery info and health estimator, forked from
 PlusPlusBattery. It is optimized for Xiaomi / Redmi / POCO devices, and also
-works on OnePlus / OPPO / realme and other Android devices via OPlus, Moto,
-generic logcat and fallback parsers.
+works on OnePlus / OPPO / realme and other Android devices via the
+OPlus and Moto logcat parsers.
 
 KEY FEATURES
 - Real-time dashboard: level, voltage, current, charge/discharge power and
@@ -17,8 +17,8 @@ KEY FEATURES
 DEVICE SUPPORT
 - Xiaomi / Redmi / POCO: dedicated logcat parsing and monitor recovery.
 - OnePlus / OPPO / realme: original PlusPlusBattery parsing retained.
-- Other Android devices: generic fallback parsing; available fields depend on
-  the device and ROM.
+- Other Android devices: standard readings, plus root mode where the
+  kernel exposes data.
 
 PRIVACY
 No ads, no trackers and no internet permission. Data stays on the device.

@@ -1,8 +1,13 @@
 package com.zenin.ampy.data.repository
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.io.IOException
 
 /** One power supply from /sys/class/power_supply, e.g. "battery" or "bms", with its uevent values. */
 data class PowerSupply(val name: String, val values: List<Pair<String, String>>)
@@ -47,17 +52,33 @@ object RootRepository {
         return supplies
     }
 
-    private suspend fun run(script: String, timeoutSec: Long): String? = withContext(Dispatchers.IO) {
-        try {
-            val process = ProcessBuilder("su", "-c", script).redirectErrorStream(false).start()
-            // Read before waiting so a large dump cannot fill the pipe and block su.
-            val out = process.inputStream.bufferedReader().use { it.readText() }
-            if (!process.waitFor(timeoutSec, TimeUnit.SECONDS)) {
-                process.destroy()
-                null
-            } else if (process.exitValue() == 0) out else null
-        } catch (e: Exception) {
-            null // no su binary, or root denied
+    private suspend fun run(script: String, timeoutSec: Long): String? =
+        exec(listOf("su", "-c", script), timeoutSec * 1000)
+
+    // Outlives a timed-out call: a blocked read cannot be cancelled, only abandoned.
+    private val readers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Output of [command], or null when it cannot start, fails, or runs longer than [timeoutMs]. */
+    internal suspend fun exec(command: List<String>, timeoutMs: Long): String? {
+        val process = try {
+            withContext(Dispatchers.IO) {
+                ProcessBuilder(command).redirectError(File("/dev/null")).start()
+            }
+        } catch (e: IOException) {
+            return null // no su binary
+        }
+        val output = readers.async {
+            try {
+                val text = process.inputStream.bufferedReader().use { it.readText() }
+                text.takeIf { process.waitFor() == 0 }
+            } catch (e: IOException) {
+                null // killed below
+            }
+        }
+        return try {
+            withTimeoutOrNull(timeoutMs) { output.await() }
+        } finally {
+            process.destroy()
         }
     }
 }

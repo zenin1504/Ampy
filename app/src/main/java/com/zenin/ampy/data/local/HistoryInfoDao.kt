@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HistoryInfoDao {
-    @Query("SELECT * FROM HistoryInfo")
+    @Query("SELECT * FROM HistoryInfo WHERE cycleCount != '-1'")
     fun getAllHistoryInfos(): Flow<List<HistoryInfo>>
     @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
     suspend fun insertHistoryInfo(subject: HistoryInfo)
@@ -19,14 +19,12 @@ interface HistoryInfoDao {
     suspend fun updateHistoryInfo(subject: HistoryInfo)
     @Delete
     suspend fun deleteHistoryInfo(subject: HistoryInfo)
-    @Query("SELECT EXISTS(SELECT 1 FROM HistoryInfo WHERE dateString = :dateString LIMIT 1)")
-    suspend fun existsHistoryInfo(dateString: String): Boolean
     @Query("SELECT * FROM historyinfo WHERE dateString = :dateString LIMIT 1")
     suspend fun getHistoryInfoByDate(dateString: String): HistoryInfo?
 
-    @Query("SELECT * FROM HistoryInfo ORDER BY date ASC LIMIT 1")
+    @Query("SELECT * FROM HistoryInfo WHERE cycleCount != '-1' ORDER BY date ASC LIMIT 1")
     fun getFirstHistoryInfo(): Flow<HistoryInfo?>
 
-    @Query("SELECT * FROM HistoryInfo ORDER BY date DESC LIMIT 1")
+    @Query("SELECT * FROM HistoryInfo WHERE cycleCount != '-1' ORDER BY date DESC LIMIT 1")
     fun getLastHistoryInfo(): Flow<HistoryInfo?>
 }

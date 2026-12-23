@@ -1,13 +1,5 @@
 package com.zenin.ampy.ui.components
 
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
@@ -34,12 +24,9 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zenin.ampy.R
@@ -54,33 +41,42 @@ fun BatteryHero(level: Int?, status: String?, power: String?, charging: Boolean)
         shape = CardShape,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = level?.toString() ?: "–",
-                    style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = "%",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 10.dp)
-                )
+        Column(Modifier.padding(24.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = if (level != null) "$level%" else "–",
+                        style = MaterialTheme.typography.displayLargeEmphasized
+                    )
+                    Text(
+                        text = listOfNotNull(status, power).joinToString(" · "),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(80.dp)
+                        .background(
+                            if (charging) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+                            (if (charging) MaterialShapes.Sunny else MaterialShapes.Cookie9Sided).toShape()
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painterResource(R.drawable.baseline_battery_saver_24),
+                        contentDescription = null,
+                        tint = if (charging) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
             }
-            Text(
-                text = listOfNotNull(status, power).joinToString(" · "),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(16.dp))
-            LinearProgressIndicator(
+            Spacer(Modifier.height(20.dp))
+            // Wavy while charging, a straight line otherwise.
+            LinearWavyProgressIndicator(
                 progress = { (level ?: 0) / 100f },
-                color = if (charging) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
+                amplitude = { if (charging) 1f else 0f },
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -109,8 +105,7 @@ fun ReadingTile(info: BatteryInfo, modifier: Modifier = Modifier, onClick: (() -
             Spacer(Modifier.height(4.dp))
             Text(
                 info.value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

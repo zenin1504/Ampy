@@ -2,7 +2,6 @@ package com.zenin.ampy.data.repository
 
 import android.os.Build
 import android.util.Log
-import com.zenin.ampy.data.parser.FallbackLogParser
 import com.zenin.ampy.data.parser.LogParser
 import com.zenin.ampy.data.parser.MotoLogParser
 import com.zenin.ampy.data.parser.OPlusLogParser
@@ -17,8 +16,7 @@ class BatteryLogRepository @Inject constructor() {
     // as fallbacks so those devices keep working.
     private val defaultParsers = listOf(
         XiaomiLogParser(),
-        OPlusLogParser(),
-        FallbackLogParser()
+        OPlusLogParser()
     )
 
     private val allParsers: Map<String, List<LogParser>> = mapOf(
@@ -26,14 +24,13 @@ class BatteryLogRepository @Inject constructor() {
         "oneplus" to defaultParsers,
         "oppo" to defaultParsers,
         "realme" to defaultParsers,
-        "motorola" to listOf(XiaomiLogParser(), MotoLogParser(), FallbackLogParser())
+        "motorola" to listOf(XiaomiLogParser(), MotoLogParser())
     )
 
     private fun LogParser.nativeMode(): Int? = when (this) {
         is XiaomiLogParser -> AmpyLogNative.MODE_XIAOMI
         is OPlusLogParser -> AmpyLogNative.MODE_OPLUS
         is MotoLogParser -> AmpyLogNative.MODE_MOTO
-        is FallbackLogParser -> AmpyLogNative.MODE_FALLBACK
         else -> null
     }
 

@@ -13,7 +13,6 @@ type ParsedMap = Vec<(U16, U16)>;
 
 const MODE_XIAOMI: i32 = 1;
 const MODE_OPLUS: i32 = 2;
-const MODE_FALLBACK: i32 = 3;
 const MODE_MOTO: i32 = 4;
 
 fn is_ascii_word(c: u16) -> bool {
@@ -83,13 +82,6 @@ fn after_first_colon(line: &[u16]) -> U16 {
     }
 }
 
-fn after_last_colon(line: &[u16]) -> U16 {
-    match line.iter().rposition(|&c| c == b':' as u16) {
-        Some(pos) => line[pos + 1..].to_vec(),
-        None => line.to_vec(),
-    }
-}
-
 fn parse_xiaomi(line: &[u16]) -> ParsedMap {
     let payload = trim(&after_first_colon(line));
     let mut out = ParsedMap::new();
@@ -152,13 +144,13 @@ fn parse_oplus(line: &[u16]) -> ParsedMap {
     out
 }
 
-fn parse_split_payload(payload: &[u16], delimiter: u16, split_on_spaces: bool) -> ParsedMap {
+fn parse_split_payload(payload: &[u16], delimiter: u16) -> ParsedMap {
     let mut out = ParsedMap::new();
     let mut start = 0;
 
     for i in 0..=payload.len() {
         let is_end = i == payload.len();
-        if !is_end && payload[i] != delimiter && !(split_on_spaces && is_ascii_space(payload[i])) {
+        if !is_end && payload[i] != delimiter {
             continue;
         }
 
@@ -173,10 +165,6 @@ fn parse_split_payload(payload: &[u16], delimiter: u16, split_on_spaces: bool) -
         }
     }
     out
-}
-
-fn parse_fallback(line: &[u16]) -> ParsedMap {
-    parse_split_payload(&trim(&after_last_colon(line)), b',' as u16, true)
 }
 
 fn read_moto_payload(line: &[u16]) -> Option<U16> {
@@ -205,12 +193,7 @@ fn parse_moto(line: &[u16]) -> ParsedMap {
         Some(payload) => payload,
         None => return ParsedMap::new(),
     };
-    parse_split_payload(&payload, b',' as u16, false)
-}
-
-fn contains(line: &[u16], needle: &str) -> bool {
-    let needle = ascii_u16(needle);
-    line.windows(needle.len()).any(|window| window == needle.as_slice())
+    parse_split_payload(&payload, b',' as u16)
 }
 
 fn matches_xiaomi(line: &[u16]) -> bool {
@@ -244,12 +227,6 @@ fn matches_oplus(line: &[u16]) -> bool {
     false
 }
 
-fn matches_fallback(line: &[u16]) -> bool {
-    line.contains(&(b'=' as u16))
-        && !contains(line, "BatteryService")
-        && !contains(line, "charge_time:")
-}
-
 fn matches_moto(line: &[u16]) -> bool {
     read_moto_payload(line).is_some()
 }
@@ -258,7 +235,6 @@ fn matches_spec(line: &[u16], mode: i32) -> bool {
     match mode {
         MODE_XIAOMI => matches_xiaomi(line),
         MODE_OPLUS => matches_oplus(line),
-        MODE_FALLBACK => matches_fallback(line),
         MODE_MOTO => matches_moto(line),
         _ => false,
     }
@@ -268,7 +244,6 @@ fn parse_spec(line: &[u16], mode: i32) -> ParsedMap {
     match mode {
         MODE_XIAOMI => parse_xiaomi(line),
         MODE_OPLUS => parse_oplus(line),
-        MODE_FALLBACK => parse_fallback(line),
         MODE_MOTO => parse_moto(line),
         _ => ParsedMap::new(),
     }
@@ -378,14 +353,14 @@ mod tests {
     fn short_and_empty_lines_do_not_panic() {
         for line in ["", "ty", "uev"] {
             let line = ascii_u16(line);
-            for mode in [MODE_XIAOMI, MODE_OPLUS, MODE_FALLBACK, MODE_MOTO] {
+            for mode in [MODE_XIAOMI, MODE_OPLUS, MODE_MOTO] {
                 assert!(!matches_spec(&line, mode));
             }
         }
     }
 
     #[test]
-    fn parses_xiaomi_oplus_moto_and_fallback_lines() {
+    fn parses_xiaomi_oplus_and_moto_lines() {
         let xiaomi = ascii_u16(
             "D DeviceStatisticsService: chargerType=100, batteryLevel=85, totalBatteryCapacity=4007300",
         );
@@ -405,13 +380,6 @@ mod tests {
         assert!(matches_moto(&moto));
         assert_eq!(
             value_of(&parse_moto(&moto), "POWER_SUPPLY_VOLTAGE_NOW"),
-            ascii_u16("3900000")
-        );
-
-        let fallback = ascii_u16("D SomeServiceX: voltage_now=3900000 current_now=-120000");
-        assert!(matches_fallback(&fallback));
-        assert_eq!(
-            value_of(&parse_fallback(&fallback), "voltage_now"),
             ascii_u16("3900000")
         );
     }

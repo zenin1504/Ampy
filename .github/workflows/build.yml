@@ -15,9 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_SIGNING: ${{ secrets.KEYSTORE_BASE64 != '' }}
-      RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
     steps:
       - name: Check out sources
         uses: actions/checkout@v7
@@ -43,7 +40,7 @@ jobs:
 
       # rustup installs the toolchain and target pinned in rust/rust-toolchain.toml on first use.
       - name: Install cargo-ndk
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-ndk@4.1.2
 
@@ -52,7 +49,7 @@ jobs:
         run: cargo test --locked
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Decode release keystore
         if: env.HAS_SIGNING == 'true'
@@ -77,10 +74,14 @@ jobs:
           done
           exit 1
 
-      - name: Run unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Run unit tests and lint
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
 
       - name: Build release APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
 
       - name: Verify 16 KB native alignment
@@ -141,7 +142,7 @@ jobs:
 
       - name: Publish signed APK to stable GitHub Release
         if: env.HAS_SIGNING == 'true'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: v${{ steps.apk.outputs.version }}
           name: Ampy v${{ steps.apk.outputs.version }}

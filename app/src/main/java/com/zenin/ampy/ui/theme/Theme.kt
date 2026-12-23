@@ -1,8 +1,5 @@
 package com.zenin.ampy.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Shapes
-import androidx.compose.ui.unit.dp
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -92,16 +89,7 @@ fun AmpyTheme(
 
     MaterialExpressiveTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        // Calm motion and small corners, closer to HyperOS than the bouncy expressive defaults.
-        motionScheme = MotionScheme.standard(),
-        shapes = Shapes(
-            extraSmall = RoundedCornerShape(8.dp),
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(16.dp),
-            large = RoundedCornerShape(18.dp),
-            extraLarge = RoundedCornerShape(24.dp)
-        ),
-        typography = AmpyTypography,
+        motionScheme = MotionScheme.expressive(),
         content = content
     )
 }

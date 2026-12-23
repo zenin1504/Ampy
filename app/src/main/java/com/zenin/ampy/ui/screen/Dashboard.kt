@@ -1,12 +1,14 @@
 package com.zenin.ampy.ui.screen
 
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.foundation.layout.Arrangement
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,7 +19,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -31,7 +32,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -244,17 +244,23 @@ fun MultiplierSelector(
     onMagnitudeChange: (Int) -> Unit
 ) {
     val magnitudeOptions = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9) // 10, 100, 1000, 10000 etc
-    val label = if (isMultiply) stringResource(R.string.multiply) else stringResource(R.string.divide)
     var isExpanded by remember { mutableStateOf(false) }
 
     Column {
-        // Multiply/Divide RadioButton
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = isMultiply, onClick = { onMultiplyChange(true) })
-            Text(stringResource(R.string.multiply))
-            Spacer(Modifier.width(16.dp))
-            RadioButton(selected = !isMultiply, onClick = { onMultiplyChange(false) })
-            Text(stringResource(R.string.divide))
+        // Multiply/Divide
+        Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+            ToggleButton(
+                checked = isMultiply,
+                onCheckedChange = { onMultiplyChange(true) },
+                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                modifier = Modifier.weight(1f)
+            ) { Text(stringResource(R.string.multiply)) }
+            ToggleButton(
+                checked = !isMultiply,
+                onCheckedChange = { onMultiplyChange(false) },
+                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                modifier = Modifier.weight(1f)
+            ) { Text(stringResource(R.string.divide)) }
         }
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -268,9 +274,9 @@ fun MultiplierSelector(
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
                     .fillMaxWidth(),
                 readOnly = true,
-                value = "10^$selectedMagnitude",
+                value = magnitudeLabel(selectedMagnitude),
                 onValueChange = {},
-                label = { Text(stringResource(R.string.multiplier, label)) },
+                label = { Text(stringResource(R.string.multiplier)) },
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded)
                 },
@@ -281,7 +287,7 @@ fun MultiplierSelector(
             ) {
                 magnitudeOptions.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text("10^$option") },
+                        text = { Text(magnitudeLabel(option)) },
                         onClick = {
                             onMagnitudeChange(option)
                             isExpanded = false
@@ -293,6 +299,10 @@ fun MultiplierSelector(
         }
     }
 }
+
+@Composable
+private fun magnitudeLabel(magnitude: Int): String =
+    if (magnitude == 0) stringResource(R.string.multiplier_automatic) else "10^$magnitude"
 
 private fun collectPowerDataForChart(
     displayList: List<BatteryInfo>,

@@ -2,14 +2,11 @@ package com.zenin.ampy.ui.components
 
 import androidx.compose.material3.IconButton
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
-import androidx.compose.ui.text.font.FontWeight
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -108,19 +105,18 @@ fun CardWithPowerChart(
                     )
                     Text(
                         text = info.value,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.headlineMediumEmphasized
                     )
                 }
                 if (isExpanded) {
-                    IconButton(onClick = onResetData) {
+                    IconButton(onClick = onResetData, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.refresh_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
                             contentDescription = stringResource(R.string.reset)
                         )
                     }
                 }
-                IconButton(onClick = onChartExpand) {
+                IconButton(onClick = onChartExpand, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         imageVector = ImageVector.vectorResource(
                             id = if (isExpanded) R.drawable.keyboard_arrow_up_24dp_1f1f1f_fill0_wght400_grad0_opsz24

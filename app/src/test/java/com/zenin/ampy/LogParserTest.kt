@@ -1,7 +1,6 @@
 package com.zenin.ampy
 
 
-import com.zenin.ampy.data.parser.FallbackLogParser
 import com.zenin.ampy.data.parser.LogParser
 import com.zenin.ampy.data.parser.MotoLogParser
 import com.zenin.ampy.data.parser.OPlusLogParser
@@ -44,12 +43,6 @@ class LogParserTest {
                 resource = "logcats/xiaomi_sample",
                 keyToAssert = "batteryLevel"
             ),
-//            Sample(
-//                name = "Fallback",
-//                parser = FallbackLogParser(),
-//                resource = "logs/fallback_sample.log",
-//                keyToAssert = "voltage_now"
-//            )
         )
     }
 

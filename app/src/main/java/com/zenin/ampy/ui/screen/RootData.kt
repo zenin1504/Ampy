@@ -1,5 +1,9 @@
 package com.zenin.ampy.ui.screen
 
+import com.zenin.ampy.ui.components.BarButton
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
 import com.zenin.ampy.ui.components.CardShape
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -9,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -25,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +78,9 @@ fun RootData(settingsViewModel: SettingsViewModel, onBack: () -> Unit) {
         title = stringResource(R.string.all_battery_data),
         onBack = onBack,
         actions = {
-            IconButton(
+            BarButton(
+                R.drawable.export_notes_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                stringResource(R.string.share_dump),
                 enabled = supplies != null,
                 onClick = {
                     val text = RootFormat.dump(supplies.orEmpty())
@@ -89,20 +91,20 @@ fun RootData(settingsViewModel: SettingsViewModel, onBack: () -> Unit) {
                         )
                     )
                 }
-            ) {
-                Icon(painterResource(R.drawable.export_notes_24dp_1f1f1f_fill0_wght400_grad0_opsz24), stringResource(R.string.share_dump))
-            }
+            )
         }
     ) { padding ->
         val list = supplies
         LazyColumn(contentPadding = padding.page(), modifier = Modifier.fillMaxWidth()) {
             if (list == null) {
                 item {
-                    Text(
-                        stringResource(if (failed) R.string.root_read_failed else R.string.initializing),
+                    if (failed) Text(
+                        stringResource(R.string.root_read_failed),
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    ) else Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        LoadingIndicator()
+                    }
                 }
                 return@LazyColumn
             }
@@ -148,8 +150,7 @@ private fun HealthCard(h: com.zenin.ampy.data.repository.RootHealth) {
             Text(stringResource(R.string.battery_health), style = MaterialTheme.typography.labelLarge)
             Text(
                 h.healthPercent?.let { "%.1f%%".format(it) } ?: stringResource(R.string.unknown),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.displayMediumEmphasized
             )
             if (h.fullMah != null && h.designMah != null) {
                 Text(stringResource(R.string.root_capacity_line, h.fullMah, h.designMah), style = MaterialTheme.typography.titleMedium)

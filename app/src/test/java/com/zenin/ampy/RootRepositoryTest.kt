@@ -1,5 +1,9 @@
 package com.zenin.ampy
 
+import kotlinx.coroutines.runBlocking
+import kotlin.system.measureTimeMillis
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import com.zenin.ampy.data.repository.RootRepository
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -25,6 +29,21 @@ class RootRepositoryTest {
         // A value may itself contain '='; only the first one splits.
         assertEquals("MODEL_NAME" to "N16_SWD_6000=x", supplies[0].values[2])
         assertEquals(listOf("SOH" to "98"), supplies[1].values)
+    }
+
+    @Test
+    fun `a hanging command gives up at the timeout`() = runBlocking {
+        val took = measureTimeMillis {
+            assertNull(RootRepository.exec(listOf("sleep", "5"), timeoutMs = 200))
+        }
+        assertTrue(took < 2000, "took $took ms")
+    }
+
+    @Test
+    fun `exec returns output only on success`() = runBlocking {
+        assertEquals("hi\n", RootRepository.exec(listOf("echo", "hi"), timeoutMs = 5000))
+        assertNull(RootRepository.exec(listOf("false"), timeoutMs = 5000))
+        assertNull(RootRepository.exec(listOf("no-such-binary"), timeoutMs = 5000))
     }
 }
 

@@ -9,7 +9,6 @@ package com.zenin.ampy.nativelib
 object AmpyLogNative {
     const val MODE_XIAOMI = 1
     const val MODE_OPLUS = 2
-    const val MODE_FALLBACK = 3
     const val MODE_MOTO = 4
 
     private val loaded: Boolean = try {

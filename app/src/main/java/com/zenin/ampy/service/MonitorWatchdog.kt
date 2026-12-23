@@ -83,7 +83,7 @@ object MonitorWatchdog {
     fun reschedulePeriodic(context: Context) =
         schedule(context, REQUEST_PERIODIC, PERIODIC_INTERVAL_MS)
 
-    /** Called after task removal, reboot, screen-on, or plug/unplug events. */
+    /** Called after task removal, reboot or an app update. */
     fun restartSoon(context: Context) =
         schedule(context, REQUEST_SOON, SOON_DELAY_MS)
 

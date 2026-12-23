@@ -1,5 +1,12 @@
 package com.zenin.ampy.ui.components
 
+import com.zenin.ampy.R
+import androidx.compose.foundation.background
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.ui.unit.Dp
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
@@ -31,8 +36,8 @@ import androidx.compose.ui.unit.dp
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelLargeEmphasized,
+        color = MaterialTheme.colorScheme.primary,
         modifier = modifier.padding(start = 20.dp, top = 24.dp, bottom = 8.dp)
     )
 }
@@ -40,7 +45,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
 /** A column of rows drawn as one segmented card. */
 @Composable
 fun SegmentedGroup(items: List<@Composable () -> Unit>) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items.forEachIndexed { index, item ->
             Surface(
                 shape = getListItemShape(index, items.size),
@@ -53,12 +58,17 @@ fun SegmentedGroup(items: List<@Composable () -> Unit>) {
 
 @Composable
 fun PrefIcon(@DrawableRes icon: Int) {
-    Icon(
-        painterResource(icon),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(24.dp)
-    )
+    Box(
+        Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(22.dp)
+        )
+    }
 }
 
 @Composable
@@ -97,8 +107,6 @@ fun PrefItem(
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing()
-        } else if (onClick != null && below == null) {
-            Chevron()
         }
     }
 }
@@ -118,7 +126,16 @@ fun SwitchPref(
         summary = summary,
         enabled = enabled,
         onClick = { onCheckedChange(!checked) },
-        trailing = { CustomSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled) }
+        trailing = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+                thumbContent = if (checked) {
+                    { CheckIcon(SwitchDefaults.IconSize) }
+                } else null
+            )
+        }
     )
 }
 
@@ -136,25 +153,27 @@ fun SliderPref(
     })
 }
 
-/** HyperOS-style ">" for rows that open something. */
+/** One option in a set; the button changes shape when it is selected. */
 @Composable
-fun Chevron() {
-    Icon(
-        painterResource(com.zenin.ampy.R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.outline,
-        modifier = Modifier.padding(start = 8.dp).size(20.dp).rotate(-90f)
-    )
+fun ChoiceButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    ToggleButton(
+        checked = selected,
+        onCheckedChange = { onClick() },
+        colors = ToggleButtonDefaults.toggleButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        if (selected) {
+            CheckIcon(ToggleButtonDefaults.IconSize)
+            Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+        }
+        Text(label)
+    }
 }
 
-/** Checkmark for a selected FilterChip; nothing when unselected. */
 @Composable
-fun ChipCheck(selected: Boolean) {
-    if (selected) {
-        Icon(
-            painterResource(com.zenin.ampy.R.drawable.check_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp)
-        )
-    }
+private fun CheckIcon(size: Dp) {
+    Icon(
+        painterResource(R.drawable.check_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+        contentDescription = null,
+        modifier = Modifier.size(size)
+    )
 }

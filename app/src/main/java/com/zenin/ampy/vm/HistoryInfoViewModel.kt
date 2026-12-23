@@ -2,18 +2,20 @@ package com.zenin.ampy.vm
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.zenin.ampy.data.model.HistoryInfo
 import com.zenin.ampy.data.repository.HistoryInfoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -28,28 +30,14 @@ class HistoryInfoViewModel @Inject constructor(
         cRepository = HistoryInfoRepository(application)
     }
     val allHistoryInfos: Flow<List<HistoryInfo>> = cRepository.allHistoryInfos
-    fun insertHistoryInfo(historyInfo: HistoryInfo) = viewModelScope.launch(Dispatchers.IO) {
-        cRepository.insert(historyInfo)
-    }
-    fun updateHistoryInfo(historyInfo: HistoryInfo) = viewModelScope.launch(Dispatchers.IO) {
-        cRepository.update(historyInfo)
-    }
-    fun deleteHistoryInfo(historyInfo: HistoryInfo) = viewModelScope.launch(Dispatchers.IO) {
-        cRepository.delete(historyInfo)
-    }
-
-    suspend fun getHistoryInfoByDate(dateString: String): HistoryInfo? {
-        return cRepository.getHistoryInfoByDate(dateString)
-    }
-
-    suspend fun insertOrUpdateHistoryInfo(info: HistoryInfo) = cRepository.insertOrUpdate(info)
 
     fun getFirstHistoryInfo() = cRepository.getFirstHistoryInfo()
 
     fun getLastHistoryInfo() = cRepository.getLastHistoryInfo()
 
-    suspend fun exportHistoryToCsv(context: Context) {
-        withContext(Dispatchers.IO) {
+    /** Writes the history to Downloads; false when nothing was saved. */
+    suspend fun exportHistoryToCsv(context: Context): Boolean {
+        return withContext(Dispatchers.IO) {
             val historyList = allHistoryInfos.first()
             val csvBuilder = StringBuilder()
             csvBuilder.append("date,cycleCount\n")
@@ -68,11 +56,21 @@ class HistoryInfoViewModel @Inject constructor(
             }
 
             val resolver = context.contentResolver
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
-            uri?.let {
-                resolver.openOutputStream(it).use { outputStream ->
-                    outputStream?.write(csvBuilder.toString().toByteArray())
+            var uri: Uri? = null
+            try {
+                uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues) ?: return@withContext false
+                resolver.openOutputStream(uri)?.use { it.write(csvBuilder.toString().toByteArray()) }
+                    ?: throw IOException("no output stream")
+                true
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w("HistoryExport", "export failed", e)
+                try {
+                    // Do not leave an empty or half-written file behind.
+                    uri?.let { resolver.delete(it, null, null) }
+                } catch (_: Exception) {
                 }
+                false
             }
         }
     }

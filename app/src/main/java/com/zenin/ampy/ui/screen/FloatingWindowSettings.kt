@@ -1,13 +1,13 @@
 package com.zenin.ampy.ui.screen
 
+import com.zenin.ampy.ui.components.ChoiceButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.FilterChip
-import com.zenin.ampy.ui.components.ChipCheck
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -142,8 +142,9 @@ fun FloatingWindowSettings(vm: FloatingWindowSettingsViewModel, onBack: () -> Un
             }
 
             item {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = vm::resetFloatingWindowSettings,
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
                 ) { Text(stringResource(R.string.reset)) }
             }
@@ -162,12 +163,7 @@ private fun ChoicePref(
     PrefItem(title = title, icon = icon, below = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             options.forEach { (key, name) ->
-                FilterChip(
-                    selected = key == selected,
-                    onClick = { onSelect(key) },
-                    label = { Text(name) },
-                    leadingIcon = { ChipCheck(key == selected) }
-                )
+                ChoiceButton(label = name, selected = key == selected, onClick = { onSelect(key) })
             }
         }
     })

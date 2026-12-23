@@ -30,8 +30,7 @@ class BatteryMonitorSettingsViewModel @Inject constructor(
 
     private val _isMonitoring = MutableStateFlow(false)
     val isMonitoring: StateFlow<Boolean> = _isMonitoring.asStateFlow()
-    private val _isFloatingWindowOn = MutableStateFlow(false)
-    val isFloatingWindowOn: StateFlow<Boolean> = _isFloatingWindowOn.asStateFlow()
+    val isFloatingWindowOn: StateFlow<Boolean> = FloatingWindowService.running
     private val appContext = getApplication<Application>()
 
     fun startMonitor() {
@@ -80,14 +79,12 @@ class BatteryMonitorSettingsViewModel @Inject constructor(
         Intent(appContext, FloatingWindowService::class.java).also { intent ->
             appContext.startService(intent)
         }
-        _isFloatingWindowOn.value = true
     }
 
     fun stopFloatingWindow() {
         Intent(appContext, FloatingWindowService::class.java).also { intent ->
             appContext.stopService(intent)
         }
-        _isFloatingWindowOn.value = false
     }
 
 

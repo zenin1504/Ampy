@@ -1,0 +1,1 @@
+1.0.0-R: Material 3 Expressive design, English only, Android 10 or newer. Charging alerts no longer repeat, the Stop button stays stopped, mA and µA are detected automatically, and the monitor uses less battery with the screen off.

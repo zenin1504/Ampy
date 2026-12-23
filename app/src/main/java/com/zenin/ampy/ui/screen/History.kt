@@ -1,28 +1,21 @@
 package com.zenin.ampy.ui.screen
 
-import com.zenin.ampy.ui.components.CardShape
+import com.zenin.ampy.ui.components.BarButton
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,9 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zenin.ampy.R
 import com.zenin.ampy.ui.components.AppScaffold
@@ -65,11 +56,11 @@ fun History(historyInfoViewModel: HistoryInfoViewModel, onOpenSettings: () -> Un
     AppScaffold(
         title = stringResource(R.string.history),
         actions = {
-            IconButton(onClick = { showExportDialog = true }) {
-                Icon(painterResource(R.drawable.export_notes_24dp_1f1f1f_fill0_wght400_grad0_opsz24), stringResource(R.string.export))
+            BarButton(R.drawable.export_notes_24dp_1f1f1f_fill0_wght400_grad0_opsz24, stringResource(R.string.export)) {
+                showExportDialog = true
             }
-            IconButton(onClick = { showHelpDialog = true }) {
-                Icon(painterResource(R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24), stringResource(R.string.about))
+            BarButton(R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24, stringResource(R.string.about)) {
+                showHelpDialog = true
             }
             SettingsAction(onOpenSettings)
         }
@@ -105,7 +96,7 @@ fun History(historyInfoViewModel: HistoryInfoViewModel, onOpenSettings: () -> Un
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(info.cycleCount.toString(), style = MaterialTheme.typography.titleLarge)
+                            Text(info.cycleCount, style = MaterialTheme.typography.titleLargeEmphasized)
                             Text(
                                 stringResource(R.string.short_cycles),
                                 style = MaterialTheme.typography.bodySmall,
@@ -132,8 +123,8 @@ fun History(historyInfoViewModel: HistoryInfoViewModel, onOpenSettings: () -> Un
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
-                        historyInfoViewModel.exportHistoryToCsv(context)
-                        Toast.makeText(context, context.getString(R.string.saved_to_downloads), Toast.LENGTH_SHORT).show()
+                        val saved = historyInfoViewModel.exportHistoryToCsv(context)
+                        Toast.makeText(context, context.getString(if (saved) R.string.saved_to_downloads else R.string.export_failed), Toast.LENGTH_SHORT).show()
                     }
                     showExportDialog = false
                 }) { Text(stringResource(R.string.export)) }

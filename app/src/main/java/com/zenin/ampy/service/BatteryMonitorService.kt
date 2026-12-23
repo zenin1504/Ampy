@@ -5,11 +5,14 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.BatteryManager
 import android.os.Build
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.zenin.ampy.ZeninMainActivity
 import com.zenin.ampy.R
@@ -21,10 +24,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class BatteryMonitorService : Service() {
     companion object {
@@ -34,6 +39,7 @@ class BatteryMonitorService : Service() {
         private const val EVENT_CHANNEL_ID = "battery_alerts_v2"
         private const val CHARGING_NOTIF_ID = 1002
         private const val FULL_NOTIF_ID = 1003
+        private const val SCREEN_OFF_INTERVAL_MS = 30_000L
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -45,6 +51,12 @@ class BatteryMonitorService : Service() {
 
     @Volatile
     private var currentIntervalMs = 1000
+    private val screenOn = MutableStateFlow(true)
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            screenOn.value = intent.action == Intent.ACTION_SCREEN_ON
+        }
+    }
 
     // New channel so the lock-screen visibility is applied to existing installs.
     private val channelId = "battery_monitor_v2"
@@ -61,6 +73,9 @@ class BatteryMonitorService : Service() {
         // Android may restart us with a null Intent after killing the process,
         // so this cannot be left to onStartCommand only.
         startForegroundCompat(buildNotification(getString(R.string.initializing)))
+
+        screenOn.value = getSystemService(PowerManager::class.java).isInteractive
+        registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
 
         serviceScope.launch {
             prefsRepo.refreshInterval.collect { newInterval ->
@@ -87,10 +102,8 @@ class BatteryMonitorService : Service() {
             return START_NOT_STICKY
         }
 
-        // Keep a manifest-registered watchdog armed. If an OEM ROM kills the
-        // process despite START_STICKY, the receiver restores the service.
-        MonitorWatchdog.schedulePeriodic(applicationContext)
-        startUpdating()
+        // The watchdog sends a start every 15 minutes; a running loop must keep its charge state.
+        if (updateJob?.isActive != true) startUpdating()
         return START_STICKY
     }
 
@@ -104,6 +117,7 @@ class BatteryMonitorService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onDestroy() {
+        unregisterReceiver(screenReceiver)
         stopUpdating()
         updateScope.cancel()
         serviceScope.cancel()
@@ -112,11 +126,13 @@ class BatteryMonitorService : Service() {
 
     private fun stopMonitor() {
         stopUpdating()
-        updateScope.cancel()
-        serviceScope.cancel()
         MonitorWatchdog.cancel(applicationContext)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        serviceScope.launch {
+            // Saved first, or the next reboot or app update would bring the monitor back.
+            prefsRepo.setMonitorEnabled(false)
+            stopSelf()
+        }
     }
 
     private fun stopUpdating() {
@@ -146,7 +162,7 @@ class BatteryMonitorService : Service() {
         val chan = NotificationChannel(
             EVENT_CHANNEL_ID,
             getString(R.string.battery_alerts),
-            NotificationManager.IMPORTANCE_MAX
+            NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = getString(R.string.battery_alerts)
             setShowBadge(true)
@@ -259,8 +275,7 @@ class BatteryMonitorService : Service() {
     private fun startUpdating() {
         stopUpdating()
         updateJob = updateScope.launch {
-            var lastStatus = -1
-            var lastWasFull = false
+            val alerts = ChargeAlerts()
             while (isActive) {
                 // Fire real alerts on charge transitions so they show on the
                 // lock screen. The monitor notification itself is low + silent.
@@ -270,28 +285,20 @@ class BatteryMonitorService : Service() {
                     null
                 }
                 if (chargeState != null) {
-                    val status = chargeState.first
-                    val level = chargeState.second
-                    val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING
-                    val isFull = status == BatteryManager.BATTERY_STATUS_FULL ||
-                        (isCharging && level >= 100)
-
-                    if (isCharging && !isFull && lastStatus != BatteryManager.BATTERY_STATUS_CHARGING) {
-                        postEventNotification(
+                    val (status, level) = chargeState
+                    when (alerts.next(status, level)) {
+                        ChargeAlert.CHARGING -> postEventNotification(
                             CHARGING_NOTIF_ID,
                             getString(R.string.charging_started),
                             getString(R.string.charging_started_text, level)
                         )
-                    }
-                    if (isFull && !lastWasFull) {
-                        postEventNotification(
+                        ChargeAlert.FULL -> postEventNotification(
                             FULL_NOTIF_ID,
                             getString(R.string.fully_charged),
                             getString(R.string.fully_charged_text, level)
                         )
+                        null -> Unit
                     }
-                    lastWasFull = isFull
-                    lastStatus = status
                 }
 
                 // A single failed read must never kill the notification loop.
@@ -307,7 +314,11 @@ class BatteryMonitorService : Service() {
                         // Transient notification errors should not stop updates.
                     }
                 }
-                delay(currentIntervalMs.coerceAtLeast(250).toLong())
+                if (screenOn.value) {
+                    delay(currentIntervalMs.coerceAtLeast(250).toLong())
+                } else {
+                    withTimeoutOrNull(SCREEN_OFF_INTERVAL_MS) { screenOn.first { it } }
+                }
             }
         }
     }

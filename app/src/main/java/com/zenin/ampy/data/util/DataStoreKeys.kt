@@ -9,6 +9,7 @@ val DUAL_BATTERY_KEY = booleanPreferencesKey("dual_battery_key")
 
 val MULTIPLY_KEY = booleanPreferencesKey("multiply_key")
 val MULTIPLIER_MAGNITUDE_KEY = intPreferencesKey("multiplier_magnitude_key")
+val MICROAMP_MODEL_KEY = stringPreferencesKey("microamp_model")
 val DARK_MODE_KEY = booleanPreferencesKey("dark_mode_enabled")
 val FOLLOW_SYSTEM_THEME_KEY = booleanPreferencesKey("follow_system_theme")
 val MONITOR_VISIBLE_ENTRIES = stringPreferencesKey("monitor_visible_entries")

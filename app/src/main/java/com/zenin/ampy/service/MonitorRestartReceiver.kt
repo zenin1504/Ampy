@@ -12,11 +12,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Restores the battery monitor service after the process was killed, the app
- * was updated, the screen was turned on, power was plugged in, or the device
- * booted. It never starts the service unless the user left the monitor on.
- *
- * Registered in the manifest (not dynamically), so it also works while the
- * app process is not running.
+ * was updated, or the device booted. It never starts the service unless the
+ * user left the monitor on.
  */
 class MonitorRestartReceiver : BroadcastReceiver() {
 
@@ -46,9 +43,7 @@ class MonitorRestartReceiver : BroadcastReceiver() {
                         // on Android 12+. The exact alarm retry is the fallback.
                         MonitorWatchdog.schedulePeriodic(appContext)
                         MonitorWatchdog.restartSoon(appContext)
-                        if (action in IMMEDIATE_START_ACTIONS) {
-                            startMonitor(appContext)
-                        }
+                        startMonitor(appContext)
                     }
                 }
             } catch (e: Exception) {
@@ -75,16 +70,6 @@ class MonitorRestartReceiver : BroadcastReceiver() {
         private val HANDLED_ACTIONS = setOf(
             MonitorWatchdog.ACTION_RESTART_MONITOR,
             Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_LOCKED_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            Intent.ACTION_SCREEN_ON,
-            Intent.ACTION_POWER_CONNECTED,
-            Intent.ACTION_POWER_DISCONNECTED
-        )
-
-        private val IMMEDIATE_START_ACTIONS = setOf(
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED
         )
     }

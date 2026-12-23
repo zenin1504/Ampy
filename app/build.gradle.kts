@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.serialization)
     alias(libs.plugins.hilt)
 }
 
@@ -47,17 +46,16 @@ android {
 
     defaultConfig {
         applicationId = "com.zenin.ampy"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 37
-        versionCode = 28
-        versionName = "1.10.5-R"
+        versionCode = 29
+        versionName = "1.0.0-R"
 
         // ARM 64-bit devices only. Drops 32-bit and x86/x86_64 libraries.
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -77,6 +75,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    androidResources {
+        // The app is English only; drop the translations that libraries bring along.
+        localeFilters += "en"
+    }
     buildFeatures {
         compose = true
     }
@@ -85,6 +87,12 @@ android {
         includeInApk = false
         // Disables dependency metadata when building Android App Bundles.
         includeInBundle = false
+    }
+}
+
+kotlin {
+    compilerOptions {
+        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
     }
 }
 
@@ -132,7 +140,6 @@ tasks.named("preBuild") {
 dependencies {
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.haze)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -141,28 +148,19 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.material)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.room.compiler)
-    testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testRuntimeOnly(libs.junit.jupiter)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.2")
     testImplementation(libs.junit.jupiter.params)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
 }
 
 tasks.withType<Test>().configureEach {

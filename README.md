@@ -1,21 +1,19 @@
 # Ampy
 
-[简体中文](./README.zh.md) | [繁體中文](./README.zh-Hant.md) | English
-
-Ampy is a lightweight battery info app for Android 7.0+ (API 24+). It is tuned for Xiaomi / Redmi / POCO phones and works on other devices too. It is a fork of [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery) by Runhui Zhou.
+Ampy is a lightweight battery info app for Android 10+ (API 29+). It is tuned for Xiaomi / Redmi / POCO phones and works on other devices too. It is a fork of [PlusPlusBattery](https://github.com/dijia1124/PlusPlusBattery) by Runhui Zhou.
 
 ## Features
 
-- **Live battery readings**: level, status, power, temperature, health, cycle count, voltage and current, with a live power and temperature chart. Current is positive while charging and negative while discharging.
+- **Live battery readings**: level, status, power, temperature, health, cycle count, voltage and current, with a live power and temperature chart. Current is positive while charging and negative while discharging. mA and µA are detected automatically.
 - **Battery monitor**: show chosen readings in the notification bar or in a floating window. You pick which readings appear.
-- **Cycle count history**: log the cycle count daily (automatically or by hand) and export it to CSV.
-- **Logcat battery data** (experimental): read battery data that some ROMs print to logcat. Parsers exist for Xiaomi, OnePlus / OPPO / realme and Motorola, plus a generic fallback. With Root mode on it reads logcat through su.
+- **Cycle count history**: log the cycle count daily on Android 14+ (automatically or by hand) and export it to CSV.
+- **Logcat battery data** (experimental): read battery data that some ROMs print to logcat. Parsers exist for Xiaomi, OnePlus / OPPO / realme and Motorola. With Root mode on it reads logcat through su.
 - **Root mode** (optional): shows every value the kernel reports under `/sys/class/power_supply`, for any device:
   - real battery health from full-charge capacity versus design capacity, plus cycle count and the battery chip's own health figure where available
   - readable units (V, mA, mAh, °C, hours) with the raw value underneath
   - values that changed since the last refresh are highlighted
   - search across all values, and share the full dump as text
-- **HyperOS-style UI** with a floating liquid-glass tab bar and a neutral grey theme in light and dark.
+- **Material 3 Expressive UI** with a neutral grey theme in light and dark.
 
 ## Device support
 
@@ -23,7 +21,7 @@ Ampy is a lightweight battery info app for Android 7.0+ (API 24+). It is tuned f
 | --- | --- |
 | Xiaomi / Redmi / POCO | Main target. Dedicated logcat parser and hardened monitor notification. |
 | OnePlus / OPPO / realme | Original PlusPlusBattery logcat parsing kept. |
-| Other Android devices | Standard readings everywhere; root mode and the fallback parser where the kernel or ROM exposes data. |
+| Other Android devices | Standard readings everywhere; root mode where the kernel exposes data. |
 
 What root mode and logcat show depends on the kernel and ROM.
 

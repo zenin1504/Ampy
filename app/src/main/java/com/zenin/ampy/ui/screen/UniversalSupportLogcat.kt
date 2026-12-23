@@ -1,5 +1,8 @@
 package com.zenin.ampy.ui.screen
 
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,11 +39,13 @@ fun UniversalSupportLogcat(batteryLogViewModel: BatteryLogViewModel, onBack: () 
             item {
                 if (entries.isEmpty()) {
                     SegmentedGroup(listOf {
-                        Text(
-                            stringResource(R.string.waiting_for_battery_data_from_logcat),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            LoadingIndicator()
+                            Text(
+                                stringResource(R.string.waiting_for_battery_data_from_logcat),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     })
                 } else {
                     SegmentedGroup(entries.map { entry ->

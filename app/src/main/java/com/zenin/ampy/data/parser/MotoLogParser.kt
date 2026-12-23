@@ -1,6 +1,5 @@
 package com.zenin.ampy.data.parser
 
-import android.util.Log
 
 /**
  * Parses Motorola BatteryService uevent blocks:
