@@ -42,8 +42,7 @@ private const val DEFAULT_REFRESH = 1000
 @Composable
 fun Settings(
     settingsVM: SettingsViewModel,
-    onBack: () -> Unit,
-    onOpenLogcat: () -> Unit
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val darkModeEnabled by settingsVM.darkModeEnabled.collectAsState()
@@ -101,13 +100,6 @@ fun Settings(
                                 title = stringResource(R.string.battery_current),
                                 summary = stringResource(R.string.current_sign_info),
                                 icon = R.drawable.speed_24dp_1f1f1f_fill0_wght400_grad0_opsz24
-                            )
-                        },
-                        {
-                            PrefItem(
-                                title = stringResource(R.string.get_from_logcat),
-                                icon = R.drawable.science_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
-                                onClick = onOpenLogcat
                             )
                         }
                     )

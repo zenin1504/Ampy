@@ -3,7 +3,6 @@ package com.zenin.ampy.ui.screen
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.foundation.layout.Arrangement
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,7 +55,7 @@ import com.zenin.ampy.ui.components.SettingsAction
 import com.zenin.ampy.ui.components.SwitchPref
 import com.zenin.ampy.ui.components.page
 import com.zenin.ampy.vm.BatteryInfoViewModel
-import com.zenin.ampy.vm.BatteryLogViewModel
+import com.zenin.ampy.vm.DeviceInfoViewModel
 import com.zenin.ampy.vm.SettingsViewModel
 import kotlinx.coroutines.delay
 import java.text.NumberFormat
@@ -69,8 +68,7 @@ private enum class InfoDialog { CYCLES, VOLTAGE, CALIBRATE }
 fun Dashboard(
     batteryInfoViewModel: BatteryInfoViewModel,
     settingsViewModel: SettingsViewModel,
-    batteryLogViewModel: BatteryLogViewModel,
-    onOpenLogcatDetails: () -> Unit,
+    deviceInfoViewModel: DeviceInfoViewModel,
     onOpenSettings: () -> Unit,
     onOpenRootData: () -> Unit
 ) {
@@ -81,8 +79,6 @@ fun Dashboard(
     val refreshInterval by settingsViewModel.refreshInterval.collectAsState()
     val isPowerChartExpanded by settingsViewModel.isPowerChartExpanded.collectAsState()
     val isCelsius by settingsViewModel.isCelsius.collectAsState()
-    val deviceInfo by batteryLogViewModel.deviceInfo.collectAsState()
-    val batteryCapacityMah by batteryLogViewModel.batteryCapacityMah.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<InfoDialog?>(null) }
     val batteryInfoList = remember { mutableStateListOf<BatteryInfo>() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -183,7 +179,7 @@ fun Dashboard(
                 }
             }
             item { Spacer(Modifier.height(12.dp)) }
-            item { DeviceCard(deviceInfo, batteryCapacityMah, onOpenLogcatDetails) }
+            item { DeviceCard(deviceInfoViewModel.deviceInfo, deviceInfoViewModel.batteryCapacityMah) }
         }
     }
 

@@ -48,8 +48,8 @@ android {
         applicationId = "com.zenin.ampy"
         minSdk = 29
         targetSdk = 37
-        versionCode = 29
-        versionName = "1.0.0-R"
+        versionCode = 30
+        versionName = "1.0.1-R"
 
         // ARM 64-bit devices only. Drops 32-bit and x86/x86_64 libraries.
         ndk {
@@ -126,8 +126,6 @@ val buildRustLibs by tasks.registering(Exec::class) {
         "--release",
         "-p",
         "ampy_chart",
-        "-p",
-        "ampy_logparse",
         "-p",
         "ampy_stats",
     )

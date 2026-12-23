@@ -1,0 +1,1 @@
+1.0.1-R: removed the experimental logcat page and its parsers.

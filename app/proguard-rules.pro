@@ -40,7 +40,6 @@
 }
 
 # JNI entry points must keep their class and method names for native lookup.
--keep class com.zenin.ampy.nativelib.AmpyLogNative { *; }
 -keep class com.zenin.ampy.nativelib.AmpyChartNative { *; }
 -keep class com.zenin.ampy.nativelib.AmpyStatsNative { *; }
 -keepclasseswithmembernames class * {

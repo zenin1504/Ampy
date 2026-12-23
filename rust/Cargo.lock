@@ -4,21 +4,14 @@ version = 4
 
 [[package]]
 name = "ampy_chart"
-version = "1.0.0"
-dependencies = [
- "jni",
-]
-
-[[package]]
-name = "ampy_logparse"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "jni",
 ]
 
 [[package]]
 name = "ampy_stats"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "jni",
 ]

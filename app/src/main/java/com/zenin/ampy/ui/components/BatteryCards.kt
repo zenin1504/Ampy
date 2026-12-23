@@ -24,7 +24,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -126,18 +125,16 @@ fun ReadingGrid(tiles: List<@Composable (Modifier) -> Unit>) {
     }
 }
 
-/** Device summary; tappable when it leads to the logcat details page. */
+/** Device summary. */
 @Composable
-fun DeviceCard(deviceInfo: DeviceInfo, capacityMah: String?, onClick: (() -> Unit)? = null) {
+fun DeviceCard(deviceInfo: DeviceInfo, capacityMah: String?) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceBright,
         shape = CardShape,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(16.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PrefIcon(R.drawable.mobile_gear_24dp_1f1f1f_fill0_wght400_grad0_opsz24)
@@ -156,20 +153,12 @@ fun DeviceCard(deviceInfo: DeviceInfo, capacityMah: String?, onClick: (() -> Uni
                 Text(
                     if (capacityMah != null) {
                         stringResource(R.string.capacity_short) + ": " +
-                            stringResource(R.string.capacity_from_logcat_value, capacityMah)
+                            stringResource(R.string.capacity_value, capacityMah)
                     } else {
                         stringResource(R.string.capacity_unavailable)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (onClick != null) {
-                Icon(
-                    painterResource(R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-                    contentDescription = stringResource(R.string.view_logcat_details),
-                    modifier = Modifier.rotate(-90f),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

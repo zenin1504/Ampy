@@ -3,7 +3,7 @@
     <string name="about">About</string>
     <string name="instructions_content" formatted="false">"
         Ampy is a fork of PlusPlusBattery. \n
-        Primary target: Xiaomi / Redmi / POCO devices. OnePlus/OPlus devices are also supported as fallback. \n
+        Primary target: Xiaomi / Redmi / POCO devices. Other Android devices work too. \n
         Upstream: https://github.com/dijia1124/PlusPlusBattery \n
         Maintainer: @zenin1504 \n
         Original author: @dijia1124 aka goodnic \n
@@ -17,7 +17,6 @@
         - Charge Cycle Count: The number of charge cycles the battery has gone through.\n
         - Battery Current: The instantaneous battery current in milliamperes. Positive while charging, negative otherwise.\n
         - Battery Design Capacity: The nominal capacity of the battery in milliampere-hours, shown in the Device &amp; Battery card when available.\n
-         - Logcat battery data (experimental): Xiaomi logs are parsed first, then OnePlus/OPlus and Motorola. Availability depends on what Android lets the app read.\n
 "</string>
     <string name="history">History</string>
     <string name="battery_level">Battery Level</string>
@@ -76,15 +75,11 @@
     <string name="current_value">Current value: %1$s</string>
     <string name="oem_refresh_interval_limitation_description">Android may prevent apps from using a shorter interval than the system minimum, even when a lower value is selected here.</string>
     <string name="refresh_interval_battery_drain_description">Setting the refresh interval too low may cause unnecessary battery drain.</string>
-    <string name="get_from_logcat">Experimental: logcat battery data</string>
-    <string name="get_from_logcat_title">Logcat battery data</string>
-    <string name="waiting_for_battery_data_from_logcat">Please connect your device to a charger while the battery level is not full (less than 100%)… \nIf data is not showing correctly or nothing shows up, the logcat of your model may have not been supported by Ampy yet, or the logcat does not contain battery related information. Turn on Root mode in Settings: without root, Android hides system logs from Ampy.</string>
     <string name="battery_short">Battery</string>
     <string name="capacity_short">Design Capacity</string>
-    <string name="capacity_from_logcat_value">%1$s mAh</string>
+    <string name="capacity_value">%1$s mAh</string>
     <string name="android_version">Android: %1$s (API %2$d)</string>
     <string name="power_chart_stats">Avg %1$.1f W · Peak %2$.1f W · %3$d samples</string>
-    <string name="view_logcat_details">View logcat details</string>
     <string name="export_failed">Export failed, nothing was saved</string>
     <string name="saved_to_downloads">Saved to Downloads</string>
     <string name="cancel">Cancel</string>

@@ -25,9 +25,6 @@ object RootRepository {
     /** All power supplies with their values, or null when su fails or is denied. */
     suspend fun readPowerSupplies(): List<PowerSupply>? = run(DUMP_SCRIPT, timeoutSec = 10)?.let(::parse)
 
-    /** Output lines of [cmd] run as root, or null when su fails or is denied. */
-    suspend fun lines(cmd: String): List<String>? = run(cmd, timeoutSec = 10)?.lines()
-
     internal fun parse(output: String): List<PowerSupply> {
         val supplies = mutableListOf<PowerSupply>()
         var name: String? = null

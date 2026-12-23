@@ -3,10 +3,9 @@
 This workspace contains the Rust replacement for Ampy's previous C++ JNI libraries:
 
 - `ampy_chart` → `libampy_chart.so`
-- `ampy_logparse` → `libampy_logparse.so`
 - `ampy_stats` → `libampy_stats.so`
 
-All three export the exact JNI symbols expected by the Kotlin facades in
+Both export the exact JNI symbols expected by the Kotlin facades in
 `app/src/main/java/com/zenin/ampy/nativelib/`.
 
 ## Pinned toolchain
@@ -33,7 +32,7 @@ To build the libraries directly:
 ```bash
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
 cargo ndk -t arm64-v8a -o ../app/src/main/jniLibs build --release \
-  -p ampy_chart -p ampy_logparse -p ampy_stats
+  -p ampy_chart -p ampy_stats
 ```
 
 `.cargo/config.toml` adds the required 16 KB `LOAD` segment alignment flags.

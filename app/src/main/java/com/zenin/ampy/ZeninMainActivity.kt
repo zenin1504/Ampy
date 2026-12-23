@@ -36,10 +36,9 @@ import com.zenin.ampy.ui.screen.FloatingWindowSettings
 import com.zenin.ampy.ui.screen.History
 import com.zenin.ampy.ui.screen.RootData
 import com.zenin.ampy.ui.screen.Settings
-import com.zenin.ampy.ui.screen.UniversalSupportLogcat
 import com.zenin.ampy.ui.theme.AmpyTheme
 import com.zenin.ampy.vm.BatteryInfoViewModel
-import com.zenin.ampy.vm.BatteryLogViewModel
+import com.zenin.ampy.vm.DeviceInfoViewModel
 import com.zenin.ampy.vm.BatteryMonitorSettingsViewModel
 import com.zenin.ampy.vm.FloatingWindowSettingsViewModel
 import com.zenin.ampy.vm.HistoryInfoViewModel
@@ -52,7 +51,6 @@ private object Routes {
     const val HISTORY = "history"
     const val SETTINGS = "settings"
     const val FLOATING = "floating_window_settings"
-    const val LOGCAT = "battery_logcat_experiment"
     const val ROOT = "root_data"
 }
 
@@ -77,7 +75,7 @@ class ZeninMainActivity : ComponentActivity() {
     private val floatingWindowSettingsViewModel: FloatingWindowSettingsViewModel by viewModels()
     private val batteryInfoViewModel: BatteryInfoViewModel by viewModels()
     private val historyInfoViewModel: HistoryInfoViewModel by viewModels()
-    private val batteryLogViewModel: BatteryLogViewModel by viewModels()
+    private val deviceInfoViewModel: DeviceInfoViewModel by viewModels()
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,8 +106,7 @@ class ZeninMainActivity : ComponentActivity() {
                             Dashboard(
                                 batteryInfoViewModel,
                                 settingsViewModel,
-                                batteryLogViewModel,
-                                onOpenLogcatDetails = { nav.navigate(Routes.LOGCAT) },
+                                deviceInfoViewModel,
                                 onOpenSettings = openSettings,
                                 onOpenRootData = { nav.navigate(Routes.ROOT) }
                             )
@@ -123,10 +120,9 @@ class ZeninMainActivity : ComponentActivity() {
                         }
                         composable(Routes.HISTORY) { History(historyInfoViewModel, openSettings) }
                         composable(Routes.SETTINGS) {
-                            Settings(settingsViewModel, onBack = back, onOpenLogcat = { nav.navigate(Routes.LOGCAT) })
+                            Settings(settingsViewModel, onBack = back)
                         }
                         composable(Routes.FLOATING) { FloatingWindowSettings(floatingWindowSettingsViewModel, back) }
-                        composable(Routes.LOGCAT) { UniversalSupportLogcat(batteryLogViewModel, back) }
                         composable(Routes.ROOT) { RootData(settingsViewModel, back) }
                     }
                 }
